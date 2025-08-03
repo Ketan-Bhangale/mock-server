@@ -1,0 +1,43 @@
+{
+  "name": "walaa-mock-server",
+  "version": "1.0.0",
+  "description": "Dynamic mock server for Walaa Mobile App API testing",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "NODE_ENV=development node server.js",
+    "list": "node scripts/manageMockEndpoints.js list",
+    "validate": "node scripts/manageMockEndpoints.js validate",
+    "add": "node scripts/manageMockEndpoints.js add",
+    "help": "node scripts/manageMockEndpoints.js help",
+    "test": "node test-calculate-premium.js"
+  },
+  "keywords": [
+    "mock",
+    "server",
+    "api",
+    "testing",
+    "walaa",
+    "mobile"
+  ],
+  "author": "Walaa Development Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "axios": "^1.7.2"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/walaa/mock-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/walaa/mock-server/issues"
+  },
+  "homepage": "https://github.com/walaa/mock-server#readme"
+} 
