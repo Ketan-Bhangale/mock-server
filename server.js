@@ -1,482 +1,312 @@
 const express = require('express');
-const bodyParser = require('body-parser');
 const cors = require('cors');
-const fs = require('fs');
 const path = require('path');
+const fs = require('fs').promises;
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
 
 // Load mock endpoints configuration
-const loadMockConfig = () => {
+let mockConfig;
+try {
+  mockConfig = require('./mockEndpoints.json');
+} catch (error) {
+  console.error('Error loading mockEndpoints.json:', error);
+  mockConfig = { endpoints: [] };
+}
+
+// Helper function to save endpoints to file
+async function saveEndpointsToFile() {
   try {
-    const configPath = path.join(__dirname, 'mockEndpoints.json');
-    const configData = fs.readFileSync(configPath, 'utf8');
-    return JSON.parse(configData);
+    await fs.writeFile(
+      path.join(__dirname, 'mockEndpoints.json'),
+      JSON.stringify(mockConfig, null, 2)
+    );
+    return true;
   } catch (error) {
-    console.error('Error loading mock configuration:', error);
-    process.exit(1);
-  }
-};
-
-const mockConfig = loadMockConfig();
-const app = express();
-const PORT = mockConfig.serverConfig.port || 3000;
-
-// Enable CORS for all routes
-app.use(cors(mockConfig.serverConfig.cors));
-
-app.use(bodyParser.json());
-
-// Add request logging middleware
-app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
-  console.log('Request Headers:', req.headers);
-  console.log('Request Body:', req.body);
-  next();
-});
-
-
-
-// Helper function to validate required fields
-const validateRequiredFields = (data, requiredFields) => {
-  const missingFields = requiredFields.filter(field => !data[field]);
-  return {
-    isValid: missingFields.length === 0,
-    missingFields
-  };
-};
-
-// Helper function to get nested field value
-const getNestedFieldValue = (obj, path) => {
-  const keys = path.split('.');
-  let value = obj;
-  
-  for (const key of keys) {
-    if (key.includes('[') && key.includes(']')) {
-      // Handle array access like policyRisk[0]
-      const arrayKey = key.split('[')[0];
-      const index = parseInt(key.split('[')[1].split(']')[0]);
-      if (value[arrayKey] && Array.isArray(value[arrayKey]) && value[arrayKey][index] !== undefined) {
-        value = value[arrayKey][index];
-      } else {
-        return undefined;
-      }
-    } else {
-      if (value && typeof value === 'object' && key in value) {
-        value = value[key];
-      } else {
-        return undefined;
-      }
-    }
-  }
-  
-  return value;
-};
-
-// Helper function to evaluate complex conditions with array methods
-const evaluateComplexCondition = (condition, requestData) => {
-  try {
-    // Create a safe evaluation context with the request data
-    const context = {
-      ...requestData,
-      // Dynamic helper functions that work with any keys
-      hasItem: (arrayPath, propertyName, propertyValue) => {
-        const array = getNestedFieldValue(requestData, arrayPath);
-        if (!array || !Array.isArray(array)) {
-          return false;
-        }
-        return array.some(item => item[propertyName] === propertyValue);
-      },
-      getArrayLength: (arrayPath) => {
-        const array = getNestedFieldValue(requestData, arrayPath);
-        if (!array || !Array.isArray(array)) {
-          return 0;
-        }
-        return array.length;
-      },
-      findItem: (arrayPath, propertyName, propertyValue) => {
-        const array = getNestedFieldValue(requestData, arrayPath);
-        if (!array || !Array.isArray(array)) {
-          return null;
-        }
-        return array.find(item => item[propertyName] === propertyValue);
-      },
-      filterItems: (arrayPath, propertyName, propertyValue) => {
-        const array = getNestedFieldValue(requestData, arrayPath);
-        if (!array || !Array.isArray(array)) {
-          return [];
-        }
-        return array.filter(item => item[propertyName] === propertyValue);
-      },
-      mapItems: (arrayPath, propertyName) => {
-        const array = getNestedFieldValue(requestData, arrayPath);
-        if (!array || !Array.isArray(array)) {
-          return [];
-        }
-        return array.map(item => item[propertyName]);
-      },
-      everyItem: (arrayPath, propertyName, propertyValue) => {
-        const array = getNestedFieldValue(requestData, arrayPath);
-        if (!array || !Array.isArray(array)) {
-          return false;
-        }
-        return array.every(item => item[propertyName] === propertyValue);
-      }
-    };
-    
-    // Replace complex patterns with dynamic helper function calls
-    let evalCondition = condition;
-    
-    // Replace array.find(item => item.property === 'value') with findItem('arrayPath', 'property', 'value')
-    evalCondition = evalCondition.replace(
-      /([a-zA-Z_][a-zA-Z0-9_]*)(?:\[(\d+)\])?(?:\.([a-zA-Z_][a-zA-Z0-9_]*))*\.find\(([a-zA-Z_][a-zA-Z0-9_]*)\s*=>\s*\1\.([a-zA-Z_][a-zA-Z0-9_]*)\s*===\s*['"]([^'"]+)['"]\)/g,
-      (match, arrayName, arrayIndex, nestedPath, itemVar, propertyName, propertyValue) => {
-        const fullArrayPath = arrayIndex !== undefined ? `${arrayName}[${arrayIndex}]${nestedPath ? '.' + nestedPath : ''}` : `${arrayName}${nestedPath ? '.' + nestedPath : ''}`;
-        return `findItem('${fullArrayPath}', '${propertyName}', '${propertyValue}')`;
-      }
-    );
-    
-    // Replace array.some(item => item.property === 'value') with hasItem('arrayPath', 'property', 'value')
-    evalCondition = evalCondition.replace(
-      /([a-zA-Z_][a-zA-Z0-9_]*)(?:\[(\d+)\])?(?:\.([a-zA-Z_][a-zA-Z0-9_]*))*\.some\(([a-zA-Z_][a-zA-Z0-9_]*)\s*=>\s*\1\.([a-zA-Z_][a-zA-Z0-9_]*)\s*===\s*['"]([^'"]+)['"]\)/g,
-      (match, arrayName, arrayIndex, nestedPath, itemVar, propertyName, propertyValue) => {
-        const fullArrayPath = arrayIndex !== undefined ? `${arrayName}[${arrayIndex}]${nestedPath ? '.' + nestedPath : ''}` : `${arrayName}${nestedPath ? '.' + nestedPath : ''}`;
-        return `hasItem('${fullArrayPath}', '${propertyName}', '${propertyValue}')`;
-      }
-    );
-    
-    // Replace array.filter(item => item.property === 'value') with filterItems('arrayPath', 'property', 'value')
-    evalCondition = evalCondition.replace(
-      /([a-zA-Z_][a-zA-Z0-9_]*)(?:\[(\d+)\])?(?:\.([a-zA-Z_][a-zA-Z0-9_]*))*\.filter\(([a-zA-Z_][a-zA-Z0-9_]*)\s*=>\s*\1\.([a-zA-Z_][a-zA-Z0-9_]*)\s*===\s*['"]([^'"]+)['"]\)/g,
-      (match, arrayName, arrayIndex, nestedPath, itemVar, propertyName, propertyValue) => {
-        const fullArrayPath = arrayIndex !== undefined ? `${arrayName}[${arrayIndex}]${nestedPath ? '.' + nestedPath : ''}` : `${arrayName}${nestedPath ? '.' + nestedPath : ''}`;
-        return `filterItems('${fullArrayPath}', '${propertyName}', '${propertyValue}')`;
-      }
-    );
-    
-    // Replace array.map(item => item.property) with mapItems('arrayPath', 'property')
-    evalCondition = evalCondition.replace(
-      /([a-zA-Z_][a-zA-Z0-9_]*)(?:\[(\d+)\])?(?:\.([a-zA-Z_][a-zA-Z0-9_]*))*\.map\(([a-zA-Z_][a-zA-Z0-9_]*)\s*=>\s*\1\.([a-zA-Z_][a-zA-Z0-9_]*)\)/g,
-      (match, arrayName, arrayIndex, nestedPath, itemVar, propertyName) => {
-        const fullArrayPath = arrayIndex !== undefined ? `${arrayName}[${arrayIndex}]${nestedPath ? '.' + nestedPath : ''}` : `${arrayName}${nestedPath ? '.' + nestedPath : ''}`;
-        return `mapItems('${fullArrayPath}', '${propertyName}')`;
-      }
-    );
-    
-    // Replace array.every(item => item.property === 'value') with everyItem('arrayPath', 'property', 'value')
-    evalCondition = evalCondition.replace(
-      /([a-zA-Z_][a-zA-Z0-9_]*)(?:\[(\d+)\])?(?:\.([a-zA-Z_][a-zA-Z0-9_]*))*\.every\(([a-zA-Z_][a-zA-Z0-9_]*)\s*=>\s*\1\.([a-zA-Z_][a-zA-Z0-9_]*)\s*===\s*['"]([^'"]+)['"]\)/g,
-      (match, arrayName, arrayIndex, nestedPath, itemVar, propertyName, propertyValue) => {
-        const fullArrayPath = arrayIndex !== undefined ? `${arrayName}[${arrayIndex}]${nestedPath ? '.' + nestedPath : ''}` : `${arrayName}${nestedPath ? '.' + nestedPath : ''}`;
-        return `everyItem('${fullArrayPath}', '${propertyName}', '${propertyValue}')`;
-      }
-    );
-    
-    // Replace array.length with getArrayLength('arrayPath')
-    evalCondition = evalCondition.replace(
-      /([a-zA-Z_][a-zA-Z0-9_]*)(?:\[(\d+)\])?(?:\.([a-zA-Z_][a-zA-Z0-9_]*))*\.length/g,
-      (match, arrayName, arrayIndex, nestedPath) => {
-        const fullArrayPath = arrayIndex !== undefined ? `${arrayName}[${arrayIndex}]${nestedPath ? '.' + nestedPath : ''}` : `${arrayName}${nestedPath ? '.' + nestedPath : ''}`;
-        return `getArrayLength('${fullArrayPath}')`;
-      }
-    );
-    
-    console.log('Evaluated complex condition:', evalCondition);
-    
-    // Create a function from the condition and execute it with the context
-    const func = new Function(...Object.keys(context), `return ${evalCondition}`);
-    return func(...Object.values(context));
-    
-  } catch (error) {
-    console.error('Error evaluating complex condition:', error);
-    console.error('Original condition:', condition);
-    console.error('Request data:', requestData);
+    console.error('Error saving endpoints to file:', error);
     return false;
   }
-};
+}
 
-// Helper function to evaluate custom validation conditions
-const evaluateCondition = (condition, requestData) => {
+// API endpoint to get all endpoints
+app.get('/api/endpoints', (req, res) => {
+  res.json({
+    endpoints: mockConfig.endpoints.map(endpoint => ({
+      path: endpoint.path,
+      method: endpoint.method,
+      description: endpoint.description,
+      validation: endpoint.validation,
+      responses: endpoint.responses,
+      sampleData: endpoint.sampleData
+    }))
+  });
+});
+
+// API endpoint to add new endpoint
+app.post('/api/endpoints', async (req, res) => {
   try {
-    // Handle special complex conditions that can't be parsed by regex
-    if (condition.includes('.find(') || condition.includes('.filter(') || 
-        condition.includes('.map(') || condition.includes('.some(') || 
-        condition.includes('.every(')) {
-      return evaluateComplexCondition(condition, requestData);
-    }
-    
-    // Replace the condition with actual values
-    let evalCondition = condition;
-    
-    // First, handle simple field names (like ownerId, mobileNumber, etc.)
-    // But exclude fields that are part of nested patterns
-    const simpleFieldPattern = /\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g;
-    let simpleMatch;
-    
-    // Collect all nested field patterns first to avoid replacing them
-    const nestedPatterns = [];
-    const nestedPatternRegex = /([a-zA-Z_][a-zA-Z0-9_]*)(?:\[(\d+)\])?(?:\.([a-zA-Z_][a-zA-Z0-9_]*))*(?:\.length)?/g;
-    let nestedMatch;
-    while ((nestedMatch = nestedPatternRegex.exec(condition)) !== null) {
-      nestedPatterns.push(nestedMatch[0]);
-    }
-    
-    while ((simpleMatch = simpleFieldPattern.exec(condition)) !== null) {
-      const fieldName = simpleMatch[1];
-      
-      // Skip JavaScript keywords and operators
-      const jsKeywords = ['true', 'false', 'null', 'undefined', 'NaN', 'Infinity', '===', '!==', '&&', '||'];
-      if (jsKeywords.includes(fieldName)) {
-        continue;
-      }
-      
-      // Skip if this field is part of a nested pattern
-      if (nestedPatterns.some(pattern => pattern.startsWith(fieldName + '[') || pattern.startsWith(fieldName + '.'))) {
-        continue;
-      }
-      
-      // Check if this field exists in requestData
-      if (fieldName in requestData) {
-        let value = requestData[fieldName];
-        
-        // Handle special cases
-        if (typeof value === 'string') {
-          value = `"${value}"`; // Quote strings for eval
-        }
+    const { path: endpointPath, method, description, validation, responses } = req.body;
 
-        // Replace the field name with its value
-        const fieldRegex = new RegExp(`\\b${fieldName}\\b`, 'g');
-        evalCondition = evalCondition.replace(fieldRegex, value);
+    // Validate required fields
+    if (!endpointPath || !method || !description || !responses || !Array.isArray(responses)) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    // Check if endpoint already exists
+    const existingEndpoint = mockConfig.endpoints.find(
+      ep => ep.path === endpointPath && ep.method.toUpperCase() === method.toUpperCase()
+    );
+
+    if (existingEndpoint) {
+      return res.status(409).json({ error: 'Endpoint already exists' });
+    }
+
+    // Create new endpoint object
+    const newEndpoint = {
+      path: endpointPath,
+      method: method.toUpperCase(),
+      description,
+      validation: validation || {},
+      responses: responses.map(response => ({
+        scenario: response.scenario,
+        statusCode: response.statusCode,
+        responseBody: response.responseBody,
+        conditions: response.conditions || ''
+      }))
+    };
+
+    // Add to endpoints array
+    mockConfig.endpoints.push(newEndpoint);
+
+    // Save to file
+    const saved = await saveEndpointsToFile();
+    if (!saved) {
+      return res.status(500).json({ error: 'Failed to save endpoint' });
+    }
+
+    res.status(201).json({ 
+      message: 'Endpoint added successfully',
+      endpoint: newEndpoint
+    });
+    
+  } catch (error) {
+    console.error('Error adding endpoint:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Test route to verify routing is working
+app.get('/test', (req, res) => {
+  res.json({ message: 'Test route working!', endpoints: mockConfig.endpoints.length });
+});
+
+// Dynamic endpoint handler for mock endpoints
+app.use((req, res, next) => {
+  // Skip API routes
+  if (req.path.startsWith('/api/')) {
+    return next();
+  }
+
+  // Skip static asset requests
+  if (req.path.startsWith('/assets/') || req.path === '/vite.svg') {
+    return next();
+  }
+
+  const method = req.method.toUpperCase();
+  const path = req.path;
+
+  // Find matching endpoint
+  const endpoint = mockConfig.endpoints.find(ep => {
+    // Convert path parameters to regex pattern
+    const pathPattern = ep.path.replace(/:[^/]+/g, '[^/]+');
+    const regex = new RegExp(`^${pathPattern}$`);
+    return ep.method.toUpperCase() === method && regex.test(path);
+  });
+
+  if (!endpoint) {
+    return next(); // Pass to next middleware if no endpoint found
+  }
+
+  // Get request data (body for POST/PUT, query params for GET)
+  const requestData = method === 'GET' ? req.query : req.body;
+
+  // Validate request if validation rules exist
+  if (endpoint.validation) {
+    const { requiredFields = [], customConditions = '' } = endpoint.validation;
+
+    // Check required fields
+    if (requiredFields.length > 0) {
+      const missingFields = requiredFields.filter(field => !requestData[field]);
+      if (missingFields.length > 0) {
+        return res.status(400).json({
+          error: 'Missing required fields',
+          missingFields
+        });
       }
     }
+
+    // Check custom conditions
+    if (customConditions) {
+      try {
+        const conditionFunction = new Function('requestBody', customConditions);
+        const isValid = conditionFunction(requestData);
+        if (!isValid) {
+          return res.status(400).json({
+            error: 'Custom validation failed',
+            customCondition: customConditions
+          });
+        }
+      } catch (error) {
+        console.error('Error evaluating custom condition:', error);
+        return res.status(500).json({
+          error: 'Invalid custom validation condition'
+        });
+      }
+    }
+  }
+
+      // Determine which response to send based on conditions
+    let selectedResponse;
     
-    // Then handle nested field patterns like field1[0].field2.field3
-    // This includes complex patterns like field1[0].field2.find(...)
-    const nestedFieldPattern = /([a-zA-Z_][a-zA-Z0-9_]*)(?:\[(\d+)\])?(?:\.([a-zA-Z_][a-zA-Z0-9_]*))*(?:\.(length|find|filter|map|some|every))?/g;
-    let match;
+    // Handle both old format (responses as object) and new format (responses as array)
+    if (Array.isArray(endpoint.responses)) {
+      // New format: responses is an array
+      selectedResponse = endpoint.responses[0]; // Default to first response
+
+      if (endpoint.responses.length > 1) {
+        console.log('Evaluating responses for:', endpoint.path);
+        console.log('Request data:', requestData);
+        
+        let conditionMatched = false;
+        
+        // Find response that matches conditions
+        for (const response of endpoint.responses) {
+          console.log('Checking response:', response.scenario, 'with conditions:', response.conditions);
+          
+          if (response.conditions && response.conditions.trim() !== '') {
+            try {
+              const conditionFunction = new Function('requestBody', response.conditions);
+              const result = conditionFunction(requestData);
+              console.log('Condition result for', response.scenario, ':', result);
+              
+              if (result) {
+                selectedResponse = response;
+                conditionMatched = true;
+                console.log('Selected response:', response.scenario);
+            break;
+              }
+            } catch (error) {
+              console.error('Error evaluating response condition:', error);
+            }
+          }
+        }
+        
+        // If no condition matched, look for a response with empty conditions (fallback)
+        if (!conditionMatched) {
+          console.log('No condition matched, looking for fallback response');
+          const fallbackResponse = endpoint.responses.find(response => 
+            !response.conditions || response.conditions.trim() === ''
+          );
+          if (fallbackResponse) {
+            selectedResponse = fallbackResponse;
+            console.log('Selected fallback response:', fallbackResponse.scenario);
+          }
+        }
+      }
+  } else {
+    // Old format: responses is an object with keys like 'success', 'error', etc.
+    // Convert old format to new format for consistency
+    const responses = endpoint.responses;
+    const convertedResponses = [];
     
-    while ((match = nestedFieldPattern.exec(condition)) !== null) {
-      const fullMatch = match[0];
-      const fieldName = match[1];
-      const arrayIndex = match[2];
-      const nestedFields = match[3];
-      const methodName = match[4];
+    // Convert each response to the new format
+    Object.entries(responses).forEach(([key, responseBody]) => {
+      let conditions = '';
+      let statusCode = 200;
       
-      // Skip if this is a simple field that was already handled
-      if (!arrayIndex && !nestedFields && !methodName) {
-        continue;
+      // Set appropriate status codes based on response key
+      if (key === 'error' || key === 'invalidData' || key === 'validationError') {
+        statusCode = 400;
+      } else if (key === 'notFound') {
+        statusCode = 404;
+      } else if (key === 'unauthorized') {
+        statusCode = 401;
       }
       
-      // Get the value from requestData
-      let value = requestData[fieldName];
-      
-      // Handle array access
-      if (arrayIndex !== undefined && value && Array.isArray(value)) {
-        value = value[parseInt(arrayIndex)];
-      }
-      
-      // Handle nested field access
-      if (nestedFields && value && typeof value === 'object') {
-        const nestedParts = nestedFields.split('.');
-        for (const part of nestedParts) {
-          if (value && typeof value === 'object' && part in value) {
-            value = value[part];
-          } else {
-            value = undefined;
+      // Convert old customValidation to response conditions
+      if (endpoint.validation && endpoint.validation.customValidation) {
+        for (const [validationKey, validation] of Object.entries(endpoint.validation.customValidation)) {
+          if (validation.responseKey === key) {
+            // Convert old condition format to new format
+            const oldCondition = validation.condition;
+            // Replace direct variable references with requestBody.variableName
+            const newCondition = oldCondition.replace(/(\w+)/g, 'requestBody.$1');
+            conditions = `return ${newCondition};`;
             break;
           }
         }
       }
       
-      // Special handling for policyCoverage.length pattern
-      if (fullMatch === 'policyRisk[0].policyCoverage.length') {
-        const policyRisk = requestData.policyRisk;
-        if (policyRisk && policyRisk.length > 0 && policyRisk[0].policyCoverage) {
-          value = policyRisk[0].policyCoverage.length;
-        } else {
-          value = 0;
-        }
-      } else if (fullMatch.includes('policyRisk[0].policyCoverage.length')) {
-        // Handle the case where the pattern might be slightly different
-        const policyRisk = requestData.policyRisk;
-        if (policyRisk && policyRisk.length > 0 && policyRisk[0].policyCoverage) {
-          value = policyRisk[0].policyCoverage.length;
-        } else {
-          value = 0;
-        }
-      }
-      
-      // Handle special cases for array length
-      if (fullMatch.endsWith('.length')) {
-        if (Array.isArray(value)) {
-          value = value.length;
-        } else if (value === undefined) {
-          value = 0; // Default for missing array
-        }
-      }
-      
-      // Handle array methods like .find(), .filter(), etc.
-      if (methodName && methodName !== 'length') {
-        // For now, we'll handle these specially by evaluating the full expression
-        // This is a more complex case that might need custom handling
-        if (fullMatch.includes('.find(') || fullMatch.includes('.filter(') || 
-            fullMatch.includes('.map(') || fullMatch.includes('.some(') || 
-            fullMatch.includes('.every(')) {
-          // Skip complex array method expressions for now
-          // They will be handled by the fallback evaluation
-          continue;
-        }
-      }
-      
-      // Replace the pattern in the condition
-      if (value !== undefined) {
-        // Handle special cases
-        if (typeof value === 'string') {
-          value = `"${value}"`; // Quote strings for eval
-        } else if (typeof value === 'object' && value !== null) {
-          // Handle objects - convert to JSON string for safe evaluation
-          value = JSON.stringify(value);
-        }
-        evalCondition = evalCondition.replace(new RegExp(fullMatch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), value);
-      } else {
-        // If field doesn't exist, replace with appropriate default
-        if (fullMatch.includes('.length')) {
-          evalCondition = evalCondition.replace(new RegExp(fullMatch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '0');
-        } else {
-          evalCondition = evalCondition.replace(new RegExp(fullMatch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), 'undefined');
-        }
-      }
-    }
+      convertedResponses.push({
+        scenario: key.charAt(0).toUpperCase() + key.slice(1), // Capitalize first letter
+        statusCode: statusCode,
+        responseBody: responseBody,
+        conditions: conditions
+      });
+    });
     
-    console.log('Evaluated condition:', evalCondition);
+    // Use the converted responses
+    selectedResponse = convertedResponses[0]; // Default to first response
     
-    // Evaluate the condition
-    return eval(evalCondition);
+    if (convertedResponses.length > 1) {
+      // Find response that matches conditions
+      for (const response of convertedResponses) {
+        if (response.conditions) {
+          try {
+            const conditionFunction = new Function('requestBody', response.conditions);
+            if (conditionFunction(requestData)) {
+              selectedResponse = response;
+              break;
+            }
   } catch (error) {
-    console.error('Error evaluating custom validation condition:', error);
-    console.error('Original condition:', condition);
-    console.error('Request data:', requestData);
-    return false;
-  }
-};
-
-// Helper function to determine response key based on request data and response mapping
-const getResponseKey = (requestData, validation, responses) => {
-  // First, check custom validation conditions (highest priority)
-  if (validation.customValidation) {
-    for (const validationName in validation.customValidation) {
-      const customValidation = validation.customValidation[validationName];
-      if (customValidation.condition) {
-        const isValid = evaluateCondition(customValidation.condition, requestData);
-        if (isValid) {
-          const responseKey = customValidation.responseKey;
-          if (responseKey && responses[responseKey]) {
-            console.log(`Custom validation '${validationName}' passed, returning ${responseKey} response`);
-            return responseKey;
+            console.error('Error evaluating response condition:', error);
           }
         }
       }
     }
   }
   
-  // Then check regular response mapping
-  if (validation.responseMapping) {
-    for (const field in validation.responseMapping) {
-      const fieldValue = getNestedFieldValue(requestData, field);
-      if (fieldValue !== undefined) {
-        const mapping = validation.responseMapping[field];
-        const responseKey = mapping[fieldValue.toString()];
-        if (responseKey && responses[responseKey]) {
-          console.log(`Found matching field ${field} with value ${fieldValue}, returning ${responseKey} response`);
-          return responseKey;
-        }
-      }
-    }
+  // Send response
+  if (selectedResponse) {
+    res.status(selectedResponse.statusCode).json(selectedResponse.responseBody);
+  } else {
+    res.status(500).json({ error: 'No response configuration found' });
   }
-
-  // Fallback to success response
-  return 'success';
-};
-
-// Dynamic endpoint generator
-const generateEndpoints = () => {
-  mockConfig.endpoints.forEach(endpoint => {
-    const { path: endpointPath, method, description, validation, responses } = endpoint;
-    
-    console.log(`🟢 Registering endpoint: ${method} ${endpointPath} - ${description}`);
-    
-    // Register the endpoint based on method
-    app[method.toLowerCase()](endpointPath, (req, res) => {
-      try {
-        console.log(`${description} endpoint called`);
-        console.log('Request data:', method === 'GET' ? req.params : req.body);
-        
-        let requestData = method === 'GET' ? req.params : req.body;
-        
-        // Validate required fields
-        const requiredFields = validation.requiredFields || validation.requiredParams || [];
-        const fieldValidation = validateRequiredFields(requestData, requiredFields);
-        
-        if (!fieldValidation.isValid) {
-          console.log('Missing required fields:', fieldValidation.missingFields);
-          return res.status(400).json(responses.error);
-        }
-        
-        // Check if request has required fields and determine response
-        if (validation.requiredFields && validation.requiredFields.length > 0) {
-          console.log('Valid request, determining response based on data');
-          
-          // Dynamic response selection based on request data
-          const responseKey = getResponseKey(requestData, validation, responses);
-          console.log(`Returning ${responseKey} response`);
-          return res.json(responses[responseKey]);
-        }
-        
-        // If no validation patterns defined, return success
-        console.log('No validation patterns defined, returning success response');
-        return res.json(responses.success);
-        
-      } catch (error) {
-        console.error(`Error in ${description} endpoint:`, error);
-        res.status(500).json({
-          code: 0,
-          message: 'Internal server error',
-          error: error.message
-        });
-      }
-    });
-  });
-};
-
-// Generate all endpoints from configuration
-generateEndpoints();
-
-// ❌ Fallback for undefined endpoints
-app.use((req, res) => {
-  res.status(404).json({ 
-    error: 'Endpoint not found',
-    message: `No mock endpoint configured for ${req.method} ${req.path}`,
-    availableEndpoints: mockConfig.endpoints.map(ep => `${ep.method} ${ep.path}`)
-  });
 });
 
-// 🚀 Start the server
-app.listen(PORT, mockConfig.serverConfig.host, () => {
-  console.log(`🎯 Dynamic Mock Server Running`);
-  console.log(`📍 Server: http://localhost:${PORT}`);
-  console.log(`📍 Network: http://192.168.1.6:${PORT}`);
-  console.log(`📋 Configured Endpoints:`);
-  mockConfig.endpoints.forEach(ep => {
-    console.log(`   ${ep.method} ${ep.path} - ${ep.description}`);
-  });
-  console.log(`📁 Configuration: mockEndpoints.json`);
-  console.log(`🔄 Hot reload: Edit mockEndpoints.json and restart server`);
+
+
+// Serve static files (after dynamic endpoint handling)
+app.use('/assets', express.static(path.join(__dirname, 'public', 'assets')));
+app.use('/vite.svg', express.static(path.join(__dirname, 'public', 'vite.svg')));
+
+// Catch-all route for client-side routing (only for non-API routes)
+app.get('*', (req, res) => {
+  // Skip API routes
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'API endpoint not found' });
+  }
+  
+  // Serve index.html for all other routes (client-side routing)
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Watch for configuration changes (optional - for development)
-if (process.env.NODE_ENV === 'development') {
-  const configPath = path.join(__dirname, 'mockEndpoints.json');
-  fs.watch(configPath, (eventType, filename) => {
-    if (eventType === 'change') {
-      console.log('🔄 Configuration file changed, restart server to apply changes');
-    }
-  });
-}
+app.listen(PORT, () => {
+  console.log(`Mock server running on http://localhost:${PORT}`);
+  console.log(`Web GUI available at http://localhost:${PORT}`);
+});

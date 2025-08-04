@@ -5,166 +5,202 @@
       "method": "POST",
       "description": "Generate OTP for owner verification",
       "validation": {
-        "requiredFields": ["ownerId", "ownerDobH", "mobileNumber"],
-        "customValidation": {
-          "ownerDetails": {
-            "condition": "ownerId === '1004444723' && ownerDobH === '10-1401' && mobileNumber === '0547285574'",
-            "responseKey": "success"
-          },
-          "invalidOwnerDetails": {
-            "condition": "ownerId !== '1004444723' || ownerDobH !== '10-1401' || mobileNumber !== '0547285574'",
-            "responseKey": "invalidData"
-          }
-        }
+        "requiredFields": [
+          "ownerId",
+          "ownerDobH",
+          "mobileNumber"
+        ]
       },
-      "responses": {
-        "success": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN12345",
-          "data": {
-            "referenceNo": "179374",
-            "timerForResend": "180",
-            "sessionSecretId": "uHFauasU4uMYO2xY",
-            "resendOtpTimer": "30"
-          }
+      "sampleData": {
+        "ownerId": "1004444723",
+        "ownerDobH": "10-1401",
+        "mobileNumber": "0547285574"
+      },
+      "responses": [
+        {
+          "scenario": "Success",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN12345",
+            "data": {
+              "referenceNo": "179374",
+              "timerForResend": "180",
+              "sessionSecretId": "uHFauasU4uMYO2xY",
+              "resendOtpTimer": "30"
+            }
+          },
+          "conditions": "return requestBody.ownerId === '1004444723' && requestBody.ownerDobH === '10-1401' && requestBody.mobileNumber === '0547285574';"
         },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "ownerId, ownerDobH, and mobileNumber are required"
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "ownerId, ownerDobH, and mobileNumber are required"
+          },
+          "conditions": "return false;"
         },
-        "invalidData": {
-          "code": 0,
-          "message": "Invalid request data",
-          "error": "Request does not match expected format"
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Invalid request data",
+            "error": "Request does not match expected format"
+          },
+          "conditions": "return requestBody.ownerId !== '1004444723' || requestBody.ownerDobH !== '10-1401' || requestBody.mobileNumber !== '0547285574';"
         }
-      }
+      ]
     },
     {
       "path": "/Motor/Quote/V1/GetOwnerDetails/ValidateOtp",
       "method": "POST",
       "description": "Validate OTP for owner verification",
       "validation": {
-        "requiredFields": ["otp", "referenceNo", "sessionSecretId"],
-        "customValidation": {
-          "validOtp": {
-            "condition": "otp === '0000' && referenceNo === '179374'",
-            "responseKey": "success"
-          },
-          "invalidOtp": {
-            "condition": "otp !== '0000' || referenceNo !== '179374'",
-            "responseKey": "invalidData"
-          }
-        }
+        "requiredFields": [
+          "otp",
+          "referenceNo",
+          "sessionSecretId"
+        ]
       },
-      "responses": {
-        "success": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRF123456",
-          "data": {
-            "message": "Authentication Success",
-            "isValid": true,
-            "referenceNo": 173667,
-            "sessionSecretId": "uHFauasU4uMYO2xY",
-            "ownerFullNameEnglish": "Javed",
-            "ownerFullNameArabic": "جاود",
-            "ownerDobG": "10-1401",
-            "ownerDobH": "10-1401",
-            "gender": "Male",
-            "nationality": null,
-            "nationalityCode": "null"
-          }
+      "sampleData": {
+        "otp": "0000",
+        "referenceNo": "179374",
+        "sessionSecretId": "uHFauasU4uMYO2xY"
+      },
+      "responses": [
+        {
+          "scenario": "Success",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRF123456",
+            "data": {
+              "message": "Authentication Success",
+              "isValid": true,
+              "referenceNo": 173667,
+              "sessionSecretId": "uHFauasU4uMYO2xY",
+              "ownerFullNameEnglish": "Javed",
+              "ownerFullNameArabic": "جاود",
+              "ownerDobG": "10-1401",
+              "ownerDobH": "10-1401",
+              "gender": "Male",
+              "nationality": null,
+              "nationalityCode": "null"
+            }
+          },
+          "conditions": "return requestBody.otp === '0000' && requestBody.referenceNo === '179374';"
         },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "otp, referenceNo, and sessionSecretId are required"
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "otp, referenceNo, and sessionSecretId are required"
+          },
+          "conditions": "return false;"
         },
-        "invalidData": {
-          "code": 0,
-          "message": "OTP validation failed or data mismatch",
-          "error": "Invalid OTP or session"
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "OTP validation failed or data mismatch",
+            "error": "Invalid OTP or session"
+          },
+          "conditions": "return requestBody.otp !== '0000' || requestBody.referenceNo !== '179374';"
         }
-      }
+      ]
     },
     {
       "path": "/Common/Utility/V1/GetNationalAddress/:ownerId",
       "method": "GET",
       "description": "Get national address by owner ID",
       "validation": {
-        "requiredParams": ["ownerId"],
-        "validRequests": [
-          {
-            "ownerId": "1004444723"
-          }
-        ]
+        "requiredFields": []
       },
-      "responses": {
-        "success": {
-          "code": 1,
-          "message": "Success",
-          "data": {
-            "addresses": [
-              {
-                "isPrimaryAddress": "false",
-                "pkAddressID": "2323326776822",
-                "buildingNumber": "2677",
-                "additionalNumber": "6822",
-                "postCode": "23233",
-                "streetAR": "علي السكاوي",
-                "streetENG": "ali as sakawi",
-                "districtID": null,
-                "districtAR": "حي النسيم",
-                "districtENG": "Al Naseem Dist.",
-                "cityID": "18",
-                "cityAR": "جدة",
-                "cityENG": "JEDDAH",
-                "regionID": "2",
-                "regionNameAR": "مكة المكرمة",
-                "regionNameENG": "Mecca Al Mokarama",
-                "latitude": "21.51668722",
-                "longitude": "39.22432128",
-                "addressAROne": "2677 علي السكاوي - حي النسيم",
-                "addressARTwo": "جدة 23233 - 6822",
-                "shortAddress": "JBNA2677",
-                "objLatitudeLongitude": "21.51668722 39.22432128"
-              },
-              {
-                "isPrimaryAddress": "true",
-                "pkAddressID": "3425783624000",
-                "buildingNumber": "8362",
-                "additionalNumber": "4000",
-                "postCode": "34257",
-                "streetAR": "3أ",
-                "streetENG": "3A",
-                "districtID": null,
-                "districtAR": "حي الجامعة",
-                "districtENG": "Al Jamiah Dist.",
-                "cityID": "227",
-                "cityAR": "الظهران",
-                "cityENG": "DHAHRAN",
-                "regionID": "5",
-                "regionNameAR": "المنطقه الشرقيه",
-                "regionNameENG": "Eastern region",
-                "latitude": "26.34981953",
-                "longitude": "50.13476653",
-                "addressAROne": "8362 3أ - حي الجامعة",
-                "addressARTwo": "الظهران 34257 - 4000",
-                "shortAddress": "EAMA8362",
-                "objLatitudeLongitude": "26.34981953 50.13476653"
-              }
-            ]
-          }
+      "sampleData": {
+        "ownerId": "1004444723"
+      },
+      "responses": [
+        {
+          "scenario": "Success",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "Success",
+            "data": {
+              "addresses": [
+                {
+                  "isPrimaryAddress": "false",
+                  "pkAddressID": "2323326776822",
+                  "buildingNumber": "2677",
+                  "additionalNumber": "6822",
+                  "postCode": "23233",
+                  "streetAR": "علي السكاوي",
+                  "streetENG": "ali as sakawi",
+                  "districtID": null,
+                  "districtAR": "حي النسيم",
+                  "districtENG": "Al Naseem Dist.",
+                  "cityID": "18",
+                  "cityAR": "جدة",
+                  "cityENG": "JEDDAH",
+                  "regionID": "2",
+                  "regionNameAR": "مكة المكرمة",
+                  "regionNameENG": "Mecca Al Mokarama",
+                  "latitude": "21.51668722",
+                  "longitude": "39.22432128",
+                  "addressAROne": "2677 علي السكاوي - حي النسيم",
+                  "addressARTwo": "جدة 23233 - 6822",
+                  "shortAddress": "JBNA2677",
+                  "objLatitudeLongitude": "21.51668722 39.22432128"
+                },
+                {
+                  "isPrimaryAddress": "true",
+                  "pkAddressID": "3425783624000",
+                  "buildingNumber": "8362",
+                  "additionalNumber": "4000",
+                  "postCode": "34257",
+                  "streetAR": "3أ",
+                  "streetENG": "3A",
+                  "districtID": null,
+                  "districtAR": "حي الجامعة",
+                  "districtENG": "Al Jamiah Dist.",
+                  "cityID": "227",
+                  "cityAR": "الظهران",
+                  "cityENG": "DHAHRAN",
+                  "regionID": "5",
+                  "regionNameAR": "المنطقه الشرقيه",
+                  "regionNameENG": "Eastern region",
+                  "latitude": "26.34981953",
+                  "longitude": "50.13476653",
+                  "addressAROne": "8362 3أ - حي الجامعة",
+                  "addressARTwo": "الظهران 34257 - 4000",
+                  "shortAddress": "EAMA8362",
+                  "objLatitudeLongitude": "26.34981953 50.13476653"
+                }
+              ]
+            }
+          },
+          "conditions": "return true;"
         },
-        "notFound": {
-          "code": 0,
-          "message": "Address not found for the given ownerId"
+        {
+          "scenario": "NotFound",
+          "statusCode": 404,
+          "responseBody": {
+            "code": 0,
+            "message": "Address not found for the given ownerId"
+          },
+          "conditions": "return false;"
         }
-      }
+      ]
     },
     {
       "path": "/Common/Utility/V1/NonMotor/ValidateClaim",
@@ -177,1946 +213,1960 @@
           "sessionSecretId",
           "userId",
           "productCode"
-        ],
-        "validRequests": [
-          {
-            "otp": "0000",
-            "referenceNo": "179374",
-            "userId": "1004444723",
-            "productCode": "HOME"
-          }
         ]
       },
-      "responses": {
-        "success": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRF123456",
-          "data": {
-            "message": "Authentication Success",
-            "isValid": "true",
-            "referenceNo": "173667",
-            "sessionSecretId": "uHFauasU4uMYO2xY",
-            "insurerNameEN": null,
-            "insurerNameAR": " ",
-            "policyList": [
-              {
-                "additionalCode": " ",
-                "buildingNo": null,
-                "creatorId": "WALAA_ONLINE",
-                "email": " ",
-                "endorsementType": "ADD",
-                "insurerName": " ",
-                "issueDate": "2025-06-30T11:36:34.000+00:00",
-                "mobileNo": "0547285574",
-                "nationalID": "1004444723",
-                "policyNo": "P-E01-25-20060-002893",
-                "postalCode": "00000",
-                "premium": 872.02,
-                "productCode": "HOME",
-                "endoSubType": null,
-                "endorsementNo": null,
-                "expiryDate": "2026-06-30T23:59:59.000+00:00",
-                "policyStatus": 2,
-                "productName": "Home",
-                "quoteNo": "Q-25-20060-0008917",
-                "effectiveDate": "2025-07-01",
-                "travelStartDate": null,
-                "travelEndDate": null
-              }
-            ]
-          }
+      "sampleData": {
+        "otp": "0000",
+        "referenceNo": "179374",
+        "sessionSecretId": "uHFauasU4uMYO2xY",
+        "userId": "USER123",
+        "productCode": "HOME"
+      },
+      "responses": [
+        {
+          "scenario": "Success",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRF123456",
+            "data": {
+              "message": "Authentication Success",
+              "isValid": "true",
+              "referenceNo": "173667",
+              "sessionSecretId": "uHFauasU4uMYO2xY",
+              "insurerNameEN": null,
+              "insurerNameAR": " ",
+              "policyList": [
+                {
+                  "additionalCode": " ",
+                  "buildingNo": null,
+                  "creatorId": "KETAN_B",
+                  "email": " ",
+                  "endorsementType": "ADD",
+                  "insurerName": " ",
+                  "issueDate": "2025-06-30T11:36:34.000+00:00",
+                  "mobileNo": "0547285574",
+                  "nationalID": "1004444723",
+                  "policyNo": "P-E01-25-20060-002893",
+                  "postalCode": "00000",
+                  "premium": 872.02,
+                  "productCode": "HOME",
+                  "endoSubType": null,
+                  "endorsementNo": null,
+                  "expiryDate": "2026-06-30T23:59:59.000+00:00",
+                  "policyStatus": 2,
+                  "productName": "Home",
+                  "quoteNo": "Q-25-20060-0008917",
+                  "effectiveDate": "2025-07-01",
+                  "travelStartDate": null,
+                  "travelEndDate": null
+                }
+              ]
+            }
+          },
+          "conditions": "return requestBody.otp === '0000' && requestBody.referenceNo === '179374';"
         },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "otp, referenceNo, sessionSecretId, userId, and productCode are required"
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "otp, referenceNo, sessionSecretId, userId, and productCode are required"
+          },
+          "conditions": "return false;"
         },
-        "invalidData": {
-          "code": 0,
-          "message": "Claim validation failed or data mismatch",
-          "error": "Invalid OTP, session, or user data"
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Claim validation failed or data mismatch",
+            "error": "Invalid OTP, session, or user data"
+          },
+          "conditions": "return requestBody.otp !== '0000' || requestBody.referenceNo !== '179374';"
         }
-      }
+      ]
     },
     {
       "path": "/Home/QuoteAndBuy/V1/CalculatePremium",
       "method": "POST",
       "description": "Calculate home insurance premium based on plan code",
       "validation": {
-        "requiredFields": ["planCode"],
-        "responseMapping": {
-          "planCode": {
-            "1": "planCode1",
-            "2": "planCode2",
-            "3": "planCode3",
-            "4": "planCode4"
-          }
-        },
-        "customValidation": {
-          "emptyPolicyCoverage": {
-            "condition": "(planCode === 1 || planCode === 2 || planCode === 3 || planCode === 4) && policyRisk[0].policyCoverage.length === 0",
-            "responseKey": "emptyPolicyCoverage"
-          },
-          "planCode-4-OPEL": {
-            "condition": "planCode === 4 && policyRisk[0].policyCoverage.find(coverage => coverage.coverageCode === 'OPEL')",
-            "responseKey": "planCode-4-OPEL"
-          },
-          "planCode-1-OPEL": {
-            "condition": "planCode === 1 && policyRisk[0].policyCoverage.find(coverage => coverage.coverageCode === 'OPEL')",
-            "responseKey": "planCode-1-OPEL"
-          }
-        }
+        "requiredFields": [
+          "planCode"
+        ]
       },
-      "responses": {
-        "planCode4": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN01234",
-          "data": {
-            "quotationDate": "2025-07-31T19:12:38",
-            "policyEffectiveDate": "2025-08-20",
-            "policyExpiryDate": "2026-08-19T23:59:59",
-            "pricingOptions": [
-              {
-                "finalAmount": 1950.0,
-                "premiumDue": 2271.25,
-                "premiumBreakdowns": [
-                  {
-                    "type": "1",
-                    "amount": 1950.0,
-                    "percentage": null,
-                    "sign": 1
-                  }
-                ],
-                "taxFeeBreakdowns": [
-                  {
-                    "amount": 296.25,
-                    "percentage": 0.15,
-                    "type": "1"
-                  },
-                  {
-                    "amount": 25.0,
-                    "type": "2"
-                  }
-                ]
-              }
-            ],
-            "purchasedCoverage": [
+      "sampleData": {
+        "planCode": 4,
+        "policyRisk": [
+          {
+            "policyCoverage": [
               {
                 "coverageCode": "CFAP",
                 "coverageName": "Contents - Fire & Allied Perils",
-                "sumInsured": 2000000.0,
-                "aggregateLimit": 2000000.0,
-                "premiumInfo": {
-                  "annualPremium": 1950.0,
-                  "grossPremium": 1950.0,
-                  "netPremium": 1950.0,
-                  "finalPremium": 1950.0
-                },
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0.0975,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "BPAR",
-                "coverageName": "Building - Property all Risk",
-                "sumInsured": 2000000.0,
-                "aggregateLimit": 2000000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "MainCoverage",
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0,
-                "deductibleRate": 0.0,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "JC",
-                "coverageName": "Jewelry Cover",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "EE",
-                "coverageName": "Electrical Equipments",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FELE",
-                "coverageName": "Fire, explosion, lightning or earthquakes.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "SF",
-                "coverageName": "Storm and flood.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "RCS",
-                "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "MPV",
-                "coverageName": "Malicious persons or vandals.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOA",
-                "coverageName": "Theft or attempted theft (following forcible entry & exit)",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FRT",
-                "coverageName": "Falling radio and television receiving aerials",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DCF",
-                "coverageName": "Damage caused by falling trees or branches",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CTR",
-                "coverageName": "Content Temporarily Removed",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CIO",
-                "coverageName": "Contents in the Open",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOF",
-                "coverageName": "Theft of Keys",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "HR",
-                "coverageName": "Household Removals",
-                "aggregateLimit": 200000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FIB",
-                "coverageName": "Fatal Injury Benefit",
-                "aggregateLimit": 50000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DG",
-                "coverageName": "Drains & Gutters",
-                "aggregateLimit": 10000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "ROD",
-                "coverageName": "Removal of Debris",
-                "aggregateLimit": 25000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
+                "sumInsured": 2000000
               }
-            ],
-            "renewalInd": "N"
-          },
-          "errors": null
-        },
-        "planCode3": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN01234",
-          "data": {
-            "quotationDate": "2025-07-31T19:14:56",
-            "policyEffectiveDate": "2025-08-20",
-            "policyExpiryDate": "2026-08-19T23:59:59",
-            "pricingOptions": [
-              {
-                "finalAmount": 812.5,
-                "premiumDue": 963.13,
-                "premiumBreakdowns": [
-                  {
-                    "type": "1",
-                    "amount": 812.5,
-                    "percentage": null,
-                    "sign": 1
-                  }
-                ],
-                "taxFeeBreakdowns": [
-                  {
-                    "amount": 125.63,
-                    "percentage": 0.15,
-                    "type": "1"
+            ]
+          }
+        ]
+      },
+      "responses": [
+        {
+          "scenario": "EmptyPolicyCoverage",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN01234",
+            "data": {
+              "quotationDate": "2025-07-31T19:55:01",
+              "policyEffectiveDate": "2025-08-20",
+              "policyExpiryDate": "2026-08-19T23:59:59",
+              "pricingOptions": [
+                {
+                  "finalAmount": 2400,
+                  "premiumDue": 2788.75,
+                  "premiumBreakdowns": [
+                    {
+                      "type": "1",
+                      "amount": 1950,
+                      "percentage": null,
+                      "sign": 1
+                    }
+                  ],
+                  "taxFeeBreakdowns": [
+                    {
+                      "amount": 363.75,
+                      "percentage": 0.15,
+                      "type": "1"
+                    },
+                    {
+                      "amount": 25,
+                      "type": "2"
+                    }
+                  ]
+                }
+              ],
+              "purchasedCoverage": [
+                {
+                  "coverageCode": "BPAR",
+                  "coverageName": "Building - Property all Risk",
+                  "sumInsured": 2000000,
+                  "aggregateLimit": 2000000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
                   },
-                  {
-                    "amount": 25.0,
-                    "type": "2"
-                  }
-                ]
-              }
-            ],
-            "purchasedCoverage": [
-              {
-                "coverageCode": "CFAP",
-                "coverageName": "Contents - Fire & Allied Perils",
-                "sumInsured": 1500000.0,
-                "aggregateLimit": 1500000.0,
-                "premiumInfo": {
-                  "annualPremium": 812.5,
-                  "grossPremium": 812.5,
-                  "netPremium": 812.5,
-                  "finalPremium": 812.5
+                  "benefitCategory": "MainCoverage",
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0,
+                  "deductibleRate": 0,
+                  "riskId": "R00001"
                 },
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0.08125,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "BPAR",
-                "coverageName": "Building - Property all Risk",
-                "sumInsured": 1500000.0,
-                "aggregateLimit": 1500000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "MainCoverage",
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0,
-                "deductibleRate": 0.0,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "JC",
-                "coverageName": "Jewelry Cover",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "EE",
-                "coverageName": "Electrical Equipments",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FELE",
-                "coverageName": "Fire, explosion, lightning or earthquakes.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "SF",
-                "coverageName": "Storm and flood.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "RCS",
-                "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "MPV",
-                "coverageName": "Malicious persons or vandals.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOA",
-                "coverageName": "Theft or attempted theft (following forcible entry & exit)",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FRT",
-                "coverageName": "Falling radio and television receiving aerials",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DCF",
-                "coverageName": "Damage caused by falling trees or branches",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CTR",
-                "coverageName": "Content Temporarily Removed",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CIO",
-                "coverageName": "Contents in the Open",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOF",
-                "coverageName": "Theft of Keys",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "HR",
-                "coverageName": "Household Removals",
-                "aggregateLimit": 100000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DG",
-                "coverageName": "Drains & Gutters",
-                "aggregateLimit": 5000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "ROD",
-                "coverageName": "Removal of Debris",
-                "aggregateLimit": 10000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              }
-            ],
-            "renewalInd": "N"
-          },
-          "errors": null
-        },
-        "planCode2": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN01234",
-          "data": {
-            "quotationDate": "2025-07-31T19:22:48",
-            "policyEffectiveDate": "2025-08-20",
-            "policyExpiryDate": "2026-08-19T23:59:59",
-            "pricingOptions": [
-              {
-                "finalAmount": 715.0,
-                "premiumDue": 851.0,
-                "premiumBreakdowns": [
-                  {
-                    "type": "1",
-                    "amount": 715.0,
-                    "percentage": null,
-                    "sign": 1
-                  }
-                ],
-                "taxFeeBreakdowns": [
-                  {
-                    "amount": 111.0,
-                    "percentage": 0.15,
-                    "type": "1"
+                {
+                  "coverageCode": "CFAP",
+                  "coverageName": "Contents - Fire & Allied Perils",
+                  "sumInsured": 2000000,
+                  "aggregateLimit": 2000000,
+                  "premiumInfo": {
+                    "annualPremium": 1950,
+                    "grossPremium": 1950,
+                    "netPremium": 1950,
+                    "finalPremium": 1950
                   },
-                  {
-                    "amount": 25.0,
-                    "type": "2"
-                  }
-                ]
-              }
-            ],
-            "purchasedCoverage": [
-              {
-                "coverageCode": "CFAP",
-                "coverageName": "Contents - Fire & Allied Perils",
-                "sumInsured": 1000000.0,
-                "aggregateLimit": 1000000.0,
-                "premiumInfo": {
-                  "annualPremium": 715.0,
-                  "grossPremium": 715.0,
-                  "netPremium": 715.0,
-                  "finalPremium": 715.0
+                  "benefitCategory": "MainCoverage",
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0.0975,
+                  "riskId": "R00001"
                 },
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0.0715,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "JC",
-                "coverageName": "Jewelry Cover",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "EE",
-                "coverageName": "Electrical Equipments",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FELE",
-                "coverageName": "Fire, explosion, lightning or earthquakes.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "SF",
-                "coverageName": "Storm and flood.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "RCS",
-                "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "MPV",
-                "coverageName": "Malicious persons or vandals.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOA",
-                "coverageName": "Theft or attempted theft (following forcible entry & exit)",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FRT",
-                "coverageName": "Falling radio and television receiving aerials",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DCF",
-                "coverageName": "Damage caused by falling trees or branches",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CTR",
-                "coverageName": "Content Temporarily Removed",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CIO",
-                "coverageName": "Contents in the Open",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOF",
-                "coverageName": "Theft of Keys",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "HR",
-                "coverageName": "Household Removals",
-                "aggregateLimit": 50000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FIB",
-                "coverageName": "Fatal Injury Benefit",
-                "aggregateLimit": 10000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DG",
-                "coverageName": "Drains & Gutters",
-                "aggregateLimit": 2000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "ROD",
-                "coverageName": "Removal of Debris",
-                "aggregateLimit": 5000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              }
-            ],
-            "renewalInd": "N"
-          },
-          "errors": null
-        },
-        "planCode1": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN01234",
-          "data": {
-            "quotationDate": "2025-07-31T19:25:10",
-            "policyEffectiveDate": "2025-08-20",
-            "policyExpiryDate": "2026-08-19T23:59:59",
-            "pricingOptions": [
-              {
-                "finalAmount": 325.0,
-                "premiumDue": 402.5,
-                "premiumBreakdowns": [
-                  {
-                    "type": "1",
-                    "amount": 325.0,
-                    "percentage": null,
-                    "sign": 1
-                  }
-                ],
-                "taxFeeBreakdowns": [
-                  {
-                    "amount": 52.5,
-                    "percentage": 0.15,
-                    "type": "1"
+                {
+                  "coverageCode": "JC",
+                  "coverageName": "Jewelry Cover",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
                   },
-                  {
-                    "amount": 25.0,
-                    "type": "2"
-                  }
-                ]
-              }
-            ],
-            "purchasedCoverage": [
-              {
-                "coverageCode": "CFAP",
-                "coverageName": "Contents - Fire & Allied Perils",
-                "sumInsured": 500000.0,
-                "aggregateLimit": 500000.0,
-                "premiumInfo": {
-                  "annualPremium": 325.0,
-                  "grossPremium": 325.0,
-                  "netPremium": 325.0,
-                  "finalPremium": 325.0
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0.065,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "EE",
-                "coverageName": "Electrical Equipments",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FELE",
-                "coverageName": "Fire, explosion, lightning or earthquakes.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "SF",
-                "coverageName": "Storm and flood.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "RCS",
-                "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "MPV",
-                "coverageName": "Malicious persons or vandals.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOA",
-                "coverageName": "Theft or attempted theft (following forcible entry & exit)",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FRT",
-                "coverageName": "Falling radio and television receiving aerials",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DCF",
-                "coverageName": "Damage caused by falling trees or branches",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CTR",
-                "coverageName": "Content Temporarily Removed",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CIO",
-                "coverageName": "Contents in the Open",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOF",
-                "coverageName": "Theft of Keys",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              }
-            ],
-            "renewalInd": "N"
-          },
-          "errors": null
-        },
-        "emptyPolicyCoverage": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN01234",
-          "data": {
-            "quotationDate": "2025-07-31T19:55:01",
-            "policyEffectiveDate": "2025-08-20",
-            "policyExpiryDate": "2026-08-19T23:59:59",
-            "pricingOptions": [
-              {
-                "finalAmount": 2400.0,
-                "premiumDue": 2788.75,
-                "premiumBreakdowns": [
-                  {
-                    "type": "1",
-                    "amount": 1950.0,
-                    "percentage": null,
-                    "sign": 1
-                  }
-                ],
-                "taxFeeBreakdowns": [
-                  {
-                    "amount": 363.75,
-                    "percentage": 0.15,
-                    "type": "1"
+                {
+                  "coverageCode": "EE",
+                  "coverageName": "Electrical Equipments",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
                   },
-                  {
-                    "amount": 25.0,
-                    "type": "2"
-                  }
-                ]
-              }
-            ],
-            "purchasedCoverage": [
-              {
-                "coverageCode": "BPAR",
-                "coverageName": "Building - Property all Risk",
-                "sumInsured": 2000000.0,
-                "aggregateLimit": 2000000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "MainCoverage",
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0,
-                "deductibleRate": 0.0,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CFAP",
-                "coverageName": "Contents - Fire & Allied Perils",
-                "sumInsured": 2000000.0,
-                "aggregateLimit": 2000000.0,
-                "premiumInfo": {
-                  "annualPremium": 1950.0,
-                  "grossPremium": 1950.0,
-                  "netPremium": 1950.0,
-                  "finalPremium": 1950.0
-                },
-                "benefitCategory": "MainCoverage",
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0.0975,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "JC",
-                "coverageName": "Jewelry Cover",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "EE",
-                "coverageName": "Electrical Equipments",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FELE",
-                "coverageName": "Fire, explosion, lightning or earthquakes.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "SF",
-                "coverageName": "Storm and flood.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "RCS",
-                "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "MPV",
-                "coverageName": "Malicious persons or vandals.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOA",
-                "coverageName": "Theft or attempted theft (following forcible entry & exit)",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FRT",
-                "coverageName": "Falling radio and television receiving aerials",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DCF",
-                "coverageName": "Damage caused by falling trees or branches",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CTR",
-                "coverageName": "Content Temporarily Removed",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CIO",
-                "coverageName": "Contents in the Open",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOF",
-                "coverageName": "Theft of Keys",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "HR",
-                "coverageName": "Household Removals",
-                "aggregateLimit": 200000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FIB",
-                "coverageName": "Fatal Injury Benefit",
-                "aggregateLimit": 50000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DG",
-                "coverageName": "Drains & Gutters",
-                "aggregateLimit": 10000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "ROD",
-                "coverageName": "Removal of Debris",
-                "aggregateLimit": 25000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "OPEL",
-                "coverageName": "Occupiers Personal and Employers Liability",
-                "aggregateLimit": 500000.0,
-                "premiumInfo": {
-                  "annualPremium": 200.0,
-                  "grossPremium": 200.0,
-                  "netPremium": 200.0,
-                  "finalPremium": 200.0
-                },
-                "benefitCategory": "Chargeable",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TL",
-                "coverageName": "Tenant's Liability",
-                "aggregateLimit": 250000.0,
-                "premiumInfo": {
-                  "annualPremium": 100.0,
-                  "grossPremium": 100.0,
-                  "netPremium": 100.0,
-                  "finalPremium": 100.0
-                },
-                "benefitCategory": "Chargeable",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "LOR",
-                "coverageName": "Loss of Rent",
-                "aggregateLimit": 75000.0,
-                "premiumInfo": {
-                  "annualPremium": 150.0,
-                  "grossPremium": 150.0,
-                  "netPremium": 150.0,
-                  "finalPremium": 150.0
-                },
-                "benefitCategory": "Chargeable",
-                "riskId": "R00001"
-              }
-            ],
-            "renewalInd": "N"
-          },
-          "errors": null
-        },
-        "planCode-4-OPEL": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN01234",
-          "data": {
-            "quotationDate": "2025-08-01T07:25:36",
-            "policyEffectiveDate": "2025-08-20",
-            "policyExpiryDate": "2026-08-19T23:59:59",
-            "pricingOptions": [
-              {
-                "finalAmount": 2150.0,
-                "premiumDue": 2501.25,
-                "premiumBreakdowns": [
-                  {
-                    "type": "1",
-                    "amount": 1950.0,
-                    "percentage": null,
-                    "sign": 1
-                  }
-                ],
-                "taxFeeBreakdowns": [
-                  {
-                    "amount": 326.25,
-                    "percentage": 0.15,
-                    "type": "1"
+                {
+                  "coverageCode": "FELE",
+                  "coverageName": "Fire, explosion, lightning or earthquakes.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
                   },
-                  {
-                    "amount": 25.0,
-                    "type": "2"
-                  }
-                ]
-              }
-            ],
-            "purchasedCoverage": [
-              {
-                "coverageCode": "CFAP",
-                "coverageName": "Contents - Fire & Allied Perils",
-                "sumInsured": 2000000.0,
-                "aggregateLimit": 2000000.0,
-                "premiumInfo": {
-                  "annualPremium": 1950.0,
-                  "grossPremium": 1950.0,
-                  "netPremium": 1950.0,
-                  "finalPremium": 1950.0
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0.0975,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "OPEL",
-                "coverageName": "Occupiers Personal and Employers Liability",
-                "aggregateLimit": 500000.0,
-                "premiumInfo": {
-                  "annualPremium": 200.0,
-                  "grossPremium": 200.0,
-                  "netPremium": 200.0,
-                  "finalPremium": 200.0
-                },
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "BPAR",
-                "coverageName": "Building - Property all Risk",
-                "sumInsured": 2000000.0,
-                "aggregateLimit": 2000000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "MainCoverage",
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0,
-                "deductibleRate": 0.0,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "JC",
-                "coverageName": "Jewelry Cover",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "EE",
-                "coverageName": "Electrical Equipments",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FELE",
-                "coverageName": "Fire, explosion, lightning or earthquakes.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "SF",
-                "coverageName": "Storm and flood.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "RCS",
-                "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "MPV",
-                "coverageName": "Malicious persons or vandals.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOA",
-                "coverageName": "Theft or attempted theft (following forcible entry & exit)",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FRT",
-                "coverageName": "Falling radio and television receiving aerials",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DCF",
-                "coverageName": "Damage caused by falling trees or branches",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CTR",
-                "coverageName": "Content Temporarily Removed",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CIO",
-                "coverageName": "Contents in the Open",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOF",
-                "coverageName": "Theft of Keys",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "HR",
-                "coverageName": "Household Removals",
-                "aggregateLimit": 200000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FIB",
-                "coverageName": "Fatal Injury Benefit",
-                "aggregateLimit": 50000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DG",
-                "coverageName": "Drains & Gutters",
-                "aggregateLimit": 10000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "ROD",
-                "coverageName": "Removal of Debris",
-                "aggregateLimit": 25000.0,
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
-                },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              }
-            ],
-            "renewalInd": "N"
-          },
-          "errors": null
-        },
-        "planCode-1-OPEL": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN01234",
-          "data": {
-            "quotationDate": "2025-08-01T07:47:29",
-            "policyEffectiveDate": "2025-08-20",
-            "policyExpiryDate": "2026-08-19T23:59:59",
-            "pricingOptions": [
-              {
-                "finalAmount": 525.0,
-                "premiumDue": 632.5,
-                "premiumBreakdowns": [
-                  {
-                    "type": "1",
-                    "amount": 325.0,
-                    "percentage": null,
-                    "sign": 1
-                  }
-                ],
-                "taxFeeBreakdowns": [
-                  {
-                    "amount": 82.5,
-                    "percentage": 0.15,
-                    "type": "1"
+                {
+                  "coverageCode": "SF",
+                  "coverageName": "Storm and flood.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
                   },
-                  {
-                    "amount": 25.0,
-                    "type": "2"
-                  }
-                ]
-              }
-            ],
-            "purchasedCoverage": [
-              {
-                "coverageCode": "CFAP",
-                "coverageName": "Contents - Fire & Allied Perils",
-                "sumInsured": 500000.0,
-                "aggregateLimit": 500000.0,
-                "premiumInfo": {
-                  "annualPremium": 325.0,
-                  "grossPremium": 325.0,
-                  "netPremium": 325.0,
-                  "finalPremium": 325.0
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "minimumPremium": 0.0,
-                "minDeductible": 500,
-                "annualPremiumRate": 0.065,
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "OPEL",
-                "coverageName": "Occupiers Personal and Employers Liability",
-                "aggregateLimit": 500000.0,
-                "premiumInfo": {
-                  "annualPremium": 200.0,
-                  "grossPremium": 200.0,
-                  "netPremium": 200.0,
-                  "finalPremium": 200.0
+                {
+                  "coverageCode": "RCS",
+                  "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "EE",
-                "coverageName": "Electrical Equipments",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "MPV",
+                  "coverageName": "Malicious persons or vandals.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FELE",
-                "coverageName": "Fire, explosion, lightning or earthquakes.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "TOA",
+                  "coverageName": "Theft or attempted theft (following forcible entry & exit)",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "SF",
-                "coverageName": "Storm and flood.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "FRT",
+                  "coverageName": "Falling radio and television receiving aerials",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "RCS",
-                "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "DCF",
+                  "coverageName": "Damage caused by falling trees or branches",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "MPV",
-                "coverageName": "Malicious persons or vandals.",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "CTR",
+                  "coverageName": "Content Temporarily Removed",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOA",
-                "coverageName": "Theft or attempted theft (following forcible entry & exit)",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "CIO",
+                  "coverageName": "Contents in the Open",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "FRT",
-                "coverageName": "Falling radio and television receiving aerials",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "TOF",
+                  "coverageName": "Theft of Keys",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "DCF",
-                "coverageName": "Damage caused by falling trees or branches",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "HR",
+                  "coverageName": "Household Removals",
+                  "aggregateLimit": 200000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CTR",
-                "coverageName": "Content Temporarily Removed",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "FIB",
+                  "coverageName": "Fatal Injury Benefit",
+                  "aggregateLimit": 50000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "CIO",
-                "coverageName": "Contents in the Open",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "DG",
+                  "coverageName": "Drains & Gutters",
+                  "aggregateLimit": 10000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              },
-              {
-                "coverageCode": "TOF",
-                "coverageName": "Theft of Keys",
-                "premiumInfo": {
-                  "annualPremium": 0.0,
-                  "grossPremium": 0.0,
-                  "netPremium": 0.0,
-                  "finalPremium": 0.0
+                {
+                  "coverageCode": "ROD",
+                  "coverageName": "Removal of Debris",
+                  "aggregateLimit": 25000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
                 },
-                "benefitCategory": "Free",
-                "riskId": "R00001"
-              }
-            ],
-            "renewalInd": "N"
+                {
+                  "coverageCode": "OPEL",
+                  "coverageName": "Occupiers Personal and Employers Liability",
+                  "aggregateLimit": 500000,
+                  "premiumInfo": {
+                    "annualPremium": 200,
+                    "grossPremium": 200,
+                    "netPremium": 200,
+                    "finalPremium": 200
+                  },
+                  "benefitCategory": "Chargeable",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TL",
+                  "coverageName": "Tenant's Liability",
+                  "aggregateLimit": 250000,
+                  "premiumInfo": {
+                    "annualPremium": 100,
+                    "grossPremium": 100,
+                    "netPremium": 100,
+                    "finalPremium": 100
+                  },
+                  "benefitCategory": "Chargeable",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "LOR",
+                  "coverageName": "Loss of Rent",
+                  "aggregateLimit": 75000,
+                  "premiumInfo": {
+                    "annualPremium": 150,
+                    "grossPremium": 150,
+                    "netPremium": 150,
+                    "finalPremium": 150
+                  },
+                  "benefitCategory": "Chargeable",
+                  "riskId": "R00001"
+                }
+              ],
+              "renewalInd": "N"
+            },
+            "errors": null
           },
-          "errors": null
+          "conditions": "return (requestBody.planCode === 1 || requestBody.planCode === 2 || requestBody.planCode === 3 || requestBody.planCode === 4) && requestBody.policyRisk && requestBody.policyRisk[0] && requestBody.policyRisk[0].policyCoverage && requestBody.policyRisk[0].policyCoverage.length === 0;"
         },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "planCode is required"
+        {
+          "scenario": "PlanCode-4-OPEL",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN01234",
+            "data": {
+              "quotationDate": "2025-08-01T07:25:36",
+              "policyEffectiveDate": "2025-08-20",
+              "policyExpiryDate": "2026-08-19T23:59:59",
+              "pricingOptions": [
+                {
+                  "finalAmount": 2150,
+                  "premiumDue": 2501.25,
+                  "premiumBreakdowns": [
+                    {
+                      "type": "1",
+                      "amount": 1950,
+                      "percentage": null,
+                      "sign": 1
+                    }
+                  ],
+                  "taxFeeBreakdowns": [
+                    {
+                      "amount": 326.25,
+                      "percentage": 0.15,
+                      "type": "1"
+                    },
+                    {
+                      "amount": 25,
+                      "type": "2"
+                    }
+                  ]
+                }
+              ],
+              "purchasedCoverage": [
+                {
+                  "coverageCode": "CFAP",
+                  "coverageName": "Contents - Fire & Allied Perils",
+                  "sumInsured": 2000000,
+                  "aggregateLimit": 2000000,
+                  "premiumInfo": {
+                    "annualPremium": 1950,
+                    "grossPremium": 1950,
+                    "netPremium": 1950,
+                    "finalPremium": 1950
+                  },
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0.0975,
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "OPEL",
+                  "coverageName": "Occupiers Personal and Employers Liability",
+                  "aggregateLimit": 500000,
+                  "premiumInfo": {
+                    "annualPremium": 200,
+                    "grossPremium": 200,
+                    "netPremium": 200,
+                    "finalPremium": 200
+                  },
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "BPAR",
+                  "coverageName": "Building - Property all Risk",
+                  "sumInsured": 2000000,
+                  "aggregateLimit": 2000000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "MainCoverage",
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0,
+                  "deductibleRate": 0,
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "JC",
+                  "coverageName": "Jewelry Cover",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "EE",
+                  "coverageName": "Electrical Equipments",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FELE",
+                  "coverageName": "Fire, explosion, lightning or earthquakes.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "SF",
+                  "coverageName": "Storm and flood.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "RCS",
+                  "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "MPV",
+                  "coverageName": "Malicious persons or vandals.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOA",
+                  "coverageName": "Theft or attempted theft (following forcible entry & exit)",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FRT",
+                  "coverageName": "Falling radio and television receiving aerials",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DCF",
+                  "coverageName": "Damage caused by falling trees or branches",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CTR",
+                  "coverageName": "Content Temporarily Removed",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CIO",
+                  "coverageName": "Contents in the Open",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOF",
+                  "coverageName": "Theft of Keys",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "HR",
+                  "coverageName": "Household Removals",
+                  "aggregateLimit": 200000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FIB",
+                  "coverageName": "Fatal Injury Benefit",
+                  "aggregateLimit": 50000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DG",
+                  "coverageName": "Drains & Gutters",
+                  "aggregateLimit": 10000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "ROD",
+                  "coverageName": "Removal of Debris",
+                  "aggregateLimit": 25000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                }
+              ],
+              "renewalInd": "N"
+            },
+            "errors": null
+          },
+          "conditions": "return requestBody.planCode === 4 && requestBody.policyRisk && requestBody.policyRisk[0] && requestBody.policyRisk[0].policyCoverage && requestBody.policyRisk[0].policyCoverage.find(coverage => coverage.coverageCode === 'OPEL');"
         },
-        "invalidData": {
-          "code": 0,
-          "message": "Invalid plan code",
-          "error": "Plan code must be 3 or 4"
+        {
+          "scenario": "PlanCode-1-OPEL",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN01234",
+            "data": {
+              "quotationDate": "2025-08-01T07:47:29",
+              "policyEffectiveDate": "2025-08-20",
+              "policyExpiryDate": "2026-08-19T23:59:59",
+              "pricingOptions": [
+                {
+                  "finalAmount": 525,
+                  "premiumDue": 632.5,
+                  "premiumBreakdowns": [
+                    {
+                      "type": "1",
+                      "amount": 325,
+                      "percentage": null,
+                      "sign": 1
+                    }
+                  ],
+                  "taxFeeBreakdowns": [
+                    {
+                      "amount": 82.5,
+                      "percentage": 0.15,
+                      "type": "1"
+                    },
+                    {
+                      "amount": 25,
+                      "type": "2"
+                    }
+                  ]
+                }
+              ],
+              "purchasedCoverage": [
+                {
+                  "coverageCode": "CFAP",
+                  "coverageName": "Contents - Fire & Allied Perils",
+                  "sumInsured": 500000,
+                  "aggregateLimit": 500000,
+                  "premiumInfo": {
+                    "annualPremium": 325,
+                    "grossPremium": 325,
+                    "netPremium": 325,
+                    "finalPremium": 325
+                  },
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0.065,
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "OPEL",
+                  "coverageName": "Occupiers Personal and Employers Liability",
+                  "aggregateLimit": 500000,
+                  "premiumInfo": {
+                    "annualPremium": 200,
+                    "grossPremium": 200,
+                    "netPremium": 200,
+                    "finalPremium": 200
+                  },
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "EE",
+                  "coverageName": "Electrical Equipments",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FELE",
+                  "coverageName": "Fire, explosion, lightning or earthquakes.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "SF",
+                  "coverageName": "Storm and flood.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "RCS",
+                  "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "MPV",
+                  "coverageName": "Malicious persons or vandals.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOA",
+                  "coverageName": "Theft or attempted theft (following forcible entry & exit)",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FRT",
+                  "coverageName": "Falling radio and television receiving aerials",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DCF",
+                  "coverageName": "Damage caused by falling trees or branches",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CTR",
+                  "coverageName": "Content Temporarily Removed",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CIO",
+                  "coverageName": "Contents in the Open",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOF",
+                  "coverageName": "Theft of Keys",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                }
+              ],
+              "renewalInd": "N"
+            },
+            "errors": null
+          },
+          "conditions": "return requestBody.planCode === 1 && requestBody.policyRisk && requestBody.policyRisk[0] && requestBody.policyRisk[0].policyCoverage && requestBody.policyRisk[0].policyCoverage.find(coverage => coverage.coverageCode === 'OPEL');"
+        },
+        {
+          "scenario": "PlanCode4",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN01234",
+            "data": {
+              "quotationDate": "2025-07-31T19:12:38",
+              "policyEffectiveDate": "2025-08-20",
+              "policyExpiryDate": "2026-08-19T23:59:59",
+              "pricingOptions": [
+                {
+                  "finalAmount": 1950,
+                  "premiumDue": 2271.25,
+                  "premiumBreakdowns": [
+                    {
+                      "type": "1",
+                      "amount": 1950,
+                      "percentage": null,
+                      "sign": 1
+                    }
+                  ],
+                  "taxFeeBreakdowns": [
+                    {
+                      "amount": 296.25,
+                      "percentage": 0.15,
+                      "type": "1"
+                    },
+                    {
+                      "amount": 25,
+                      "type": "2"
+                    }
+                  ]
+                }
+              ],
+              "purchasedCoverage": [
+                {
+                  "coverageCode": "CFAP",
+                  "coverageName": "Contents - Fire & Allied Perils",
+                  "sumInsured": 2000000,
+                  "aggregateLimit": 2000000,
+                  "premiumInfo": {
+                    "annualPremium": 1950,
+                    "grossPremium": 1950,
+                    "netPremium": 1950,
+                    "finalPremium": 1950
+                  },
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0.0975,
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "BPAR",
+                  "coverageName": "Building - Property all Risk",
+                  "sumInsured": 2000000,
+                  "aggregateLimit": 2000000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "MainCoverage",
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0,
+                  "deductibleRate": 0,
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "JC",
+                  "coverageName": "Jewelry Cover",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "EE",
+                  "coverageName": "Electrical Equipments",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FELE",
+                  "coverageName": "Fire, explosion, lightning or earthquakes.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "SF",
+                  "coverageName": "Storm and flood.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "RCS",
+                  "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "MPV",
+                  "coverageName": "Malicious persons or vandals.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOA",
+                  "coverageName": "Theft or attempted theft (following forcible entry & exit)",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FRT",
+                  "coverageName": "Falling radio and television receiving aerials",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DCF",
+                  "coverageName": "Damage caused by falling trees or branches",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CTR",
+                  "coverageName": "Content Temporarily Removed",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CIO",
+                  "coverageName": "Contents in the Open",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOF",
+                  "coverageName": "Theft of Keys",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "HR",
+                  "coverageName": "Household Removals",
+                  "aggregateLimit": 200000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FIB",
+                  "coverageName": "Fatal Injury Benefit",
+                  "aggregateLimit": 50000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DG",
+                  "coverageName": "Drains & Gutters",
+                  "aggregateLimit": 10000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "ROD",
+                  "coverageName": "Removal of Debris",
+                  "aggregateLimit": 25000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                }
+              ],
+              "renewalInd": "N"
+            },
+            "errors": null
+          },
+          "conditions": "return requestBody.planCode === 4;"
+        },
+        {
+          "scenario": "PlanCode3",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN01234",
+            "data": {
+              "quotationDate": "2025-07-31T19:14:56",
+              "policyEffectiveDate": "2025-08-20",
+              "policyExpiryDate": "2026-08-19T23:59:59",
+              "pricingOptions": [
+                {
+                  "finalAmount": 812.5,
+                  "premiumDue": 963.13,
+                  "premiumBreakdowns": [
+                    {
+                      "type": "1",
+                      "amount": 812.5,
+                      "percentage": null,
+                      "sign": 1
+                    }
+                  ],
+                  "taxFeeBreakdowns": [
+                    {
+                      "amount": 125.63,
+                      "percentage": 0.15,
+                      "type": "1"
+                    },
+                    {
+                      "amount": 25,
+                      "type": "2"
+                    }
+                  ]
+                }
+              ],
+              "purchasedCoverage": [
+                {
+                  "coverageCode": "CFAP",
+                  "coverageName": "Contents - Fire & Allied Perils",
+                  "sumInsured": 1500000,
+                  "aggregateLimit": 1500000,
+                  "premiumInfo": {
+                    "annualPremium": 812.5,
+                    "grossPremium": 812.5,
+                    "netPremium": 812.5,
+                    "finalPremium": 812.5
+                  },
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0.08125,
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "BPAR",
+                  "coverageName": "Building - Property all Risk",
+                  "sumInsured": 1500000,
+                  "aggregateLimit": 1500000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "MainCoverage",
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0,
+                  "deductibleRate": 0,
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "JC",
+                  "coverageName": "Jewelry Cover",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "EE",
+                  "coverageName": "Electrical Equipments",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FELE",
+                  "coverageName": "Fire, explosion, lightning or earthquakes.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "SF",
+                  "coverageName": "Storm and flood.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "RCS",
+                  "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "MPV",
+                  "coverageName": "Malicious persons or vandals.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOA",
+                  "coverageName": "Theft or attempted theft (following forcible entry & exit)",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FRT",
+                  "coverageName": "Falling radio and television receiving aerials",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DCF",
+                  "coverageName": "Damage caused by falling trees or branches",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CTR",
+                  "coverageName": "Content Temporarily Removed",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CIO",
+                  "coverageName": "Contents in the Open",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOF",
+                  "coverageName": "Theft of Keys",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "HR",
+                  "coverageName": "Household Removals",
+                  "aggregateLimit": 100000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DG",
+                  "coverageName": "Drains & Gutters",
+                  "aggregateLimit": 5000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "ROD",
+                  "coverageName": "Removal of Debris",
+                  "aggregateLimit": 10000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                }
+              ],
+              "renewalInd": "N"
+            },
+            "errors": null
+          },
+          "conditions": "return requestBody.planCode === 3;"
+        },
+        {
+          "scenario": "PlanCode2",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN01234",
+            "data": {
+              "quotationDate": "2025-07-31T19:22:48",
+              "policyEffectiveDate": "2025-08-20",
+              "policyExpiryDate": "2026-08-19T23:59:59",
+              "pricingOptions": [
+                {
+                  "finalAmount": 715,
+                  "premiumDue": 851,
+                  "premiumBreakdowns": [
+                    {
+                      "type": "1",
+                      "amount": 715,
+                      "percentage": null,
+                      "sign": 1
+                    }
+                  ],
+                  "taxFeeBreakdowns": [
+                    {
+                      "amount": 111,
+                      "percentage": 0.15,
+                      "type": "1"
+                    },
+                    {
+                      "amount": 25,
+                      "type": "2"
+                    }
+                  ]
+                }
+              ],
+              "purchasedCoverage": [
+                {
+                  "coverageCode": "CFAP",
+                  "coverageName": "Contents - Fire & Allied Perils",
+                  "sumInsured": 1000000,
+                  "aggregateLimit": 1000000,
+                  "premiumInfo": {
+                    "annualPremium": 715,
+                    "grossPremium": 715,
+                    "netPremium": 715,
+                    "finalPremium": 715
+                  },
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0.0715,
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "JC",
+                  "coverageName": "Jewelry Cover",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "EE",
+                  "coverageName": "Electrical Equipments",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FELE",
+                  "coverageName": "Fire, explosion, lightning or earthquakes.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "SF",
+                  "coverageName": "Storm and flood.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "RCS",
+                  "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "MPV",
+                  "coverageName": "Malicious persons or vandals.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOA",
+                  "coverageName": "Theft or attempted theft (following forcible entry & exit)",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FRT",
+                  "coverageName": "Falling radio and television receiving aerials",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DCF",
+                  "coverageName": "Damage caused by falling trees or branches",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CTR",
+                  "coverageName": "Content Temporarily Removed",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CIO",
+                  "coverageName": "Contents in the Open",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOF",
+                  "coverageName": "Theft of Keys",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "HR",
+                  "coverageName": "Household Removals",
+                  "aggregateLimit": 50000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FIB",
+                  "coverageName": "Fatal Injury Benefit",
+                  "aggregateLimit": 10000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DG",
+                  "coverageName": "Drains & Gutters",
+                  "aggregateLimit": 2000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "ROD",
+                  "coverageName": "Removal of Debris",
+                  "aggregateLimit": 5000,
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                }
+              ],
+              "renewalInd": "N"
+            },
+            "errors": null
+          },
+          "conditions": "return requestBody.planCode === 2;"
+        },
+        {
+          "scenario": "PlanCode1",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN01234",
+            "data": {
+              "quotationDate": "2025-07-31T19:25:10",
+              "policyEffectiveDate": "2025-08-20",
+              "policyExpiryDate": "2026-08-19T23:59:59",
+              "pricingOptions": [
+                {
+                  "finalAmount": 325,
+                  "premiumDue": 402.5,
+                  "premiumBreakdowns": [
+                    {
+                      "type": "1",
+                      "amount": 325,
+                      "percentage": null,
+                      "sign": 1
+                    }
+                  ],
+                  "taxFeeBreakdowns": [
+                    {
+                      "amount": 52.5,
+                      "percentage": 0.15,
+                      "type": "1"
+                    },
+                    {
+                      "amount": 25,
+                      "type": "2"
+                    }
+                  ]
+                }
+              ],
+              "purchasedCoverage": [
+                {
+                  "coverageCode": "CFAP",
+                  "coverageName": "Contents - Fire & Allied Perils",
+                  "sumInsured": 500000,
+                  "aggregateLimit": 500000,
+                  "premiumInfo": {
+                    "annualPremium": 325,
+                    "grossPremium": 325,
+                    "netPremium": 325,
+                    "finalPremium": 325
+                  },
+                  "minimumPremium": 0,
+                  "minDeductible": 500,
+                  "annualPremiumRate": 0.065,
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "EE",
+                  "coverageName": "Electrical Equipments",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FELE",
+                  "coverageName": "Fire, explosion, lightning or earthquakes.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "SF",
+                  "coverageName": "Storm and flood.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "RCS",
+                  "coverageName": "Riot, civil commotion, strikes, labour disturbances.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "MPV",
+                  "coverageName": "Malicious persons or vandals.",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOA",
+                  "coverageName": "Theft or attempted theft (following forcible entry & exit)",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "FRT",
+                  "coverageName": "Falling radio and television receiving aerials",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "DCF",
+                  "coverageName": "Damage caused by falling trees or branches",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CTR",
+                  "coverageName": "Content Temporarily Removed",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "CIO",
+                  "coverageName": "Contents in the Open",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                },
+                {
+                  "coverageCode": "TOF",
+                  "coverageName": "Theft of Keys",
+                  "premiumInfo": {
+                    "annualPremium": 0,
+                    "grossPremium": 0,
+                    "netPremium": 0,
+                    "finalPremium": 0
+                  },
+                  "benefitCategory": "Free",
+                  "riskId": "R00001"
+                }
+              ],
+              "renewalInd": "N"
+            },
+            "errors": null
+          },
+          "conditions": "return requestBody.planCode === 1;"
+        },
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "planCode is required"
+          },
+          "conditions": "return false;"
+        },
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Invalid plan code",
+            "error": "Plan code must be 3 or 4"
+          },
+          "conditions": "return requestBody.planCode < 1 || requestBody.planCode > 4;"
         }
-      }
+      ]
     },
     {
       "path": "/Home/QuoteAndBuy/V1/DirectDraft",
       "method": "POST",
       "description": "Direct Draft Home Quote and Buy",
       "validation": {
-        "requiredFields": ["planCode"],
-        "validRequests": [
-          {
-            "planCode": "1"
-          }
+        "requiredFields": [
+          "planCode"
         ]
       },
-      "responses": {
-        "success": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRF123456",
-          "data": {
-            "quoteReferenceNo": "1236395399",
-            "quoteNo": "QA1234567",
-            "finalAmount": 2800.0,
-            "premiumDue": 3248.75,
-            "renewalInd": "N",
-            "taxFeeBreakdowns": [
+      "sampleData": {
+        "planCode": 4,
+        "policyRisk": [
+          {
+            "policyCoverage": [
               {
-                "amount": 423.75,
-                "percentage": 0.15,
-                "type": "1"
-              },
-              {
-                "amount": 25.0,
-                "type": "2"
+                "coverageCode": "CFAP",
+                "coverageName": "Building - Property all Risk",
+                "sumInsured": 2000000,
+                "aggregateLimit": 2000000
               }
             ]
-          },
-          "errors": null
-        },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "ownerId, ownerDobH, and mobileNumber are required"
-        },
-        "invalidData": {
-          "code": 0,
-          "message": "Invalid request data",
-          "error": "Request does not match expected format"
-        }
-      }
-    },
-    {
-      "path": "/Common/Utility/V1/Payment/VerifyAndIssue",
-      "method": "POST",
-      "description": "Verify and Issue Policy Home Quote and Buy",
-      "validation": {
-        "requiredFields": ["originalTransactionID"],
-        "validRequests": [
-          {
-            "originalTransactionID": "1236395399"
           }
         ]
       },
-      "responses": {
-        "success": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRF123456",
-          "data": {
-            "model": {
-              "quoteReferenceNo": "1236395398",
-              "quoteNo": "123456",
-              "policyNo": "123456",
-              "policyEffectiveDate": "2025-08-20",
-              "policyExpiryDate": "2026-08-19T23:59:59",
-              "finalAmount": 2800.0,
+      "responses": [
+        {
+          "scenario": "Success",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRF123456",
+            "data": {
+              "quoteReferenceNo": "1236395399",
+              "quoteNo": "QA1234567",
+              "finalAmount": 2800,
               "premiumDue": 3248.75,
               "renewalInd": "N",
               "taxFeeBreakdowns": [
@@ -2126,251 +2176,369 @@
                   "type": "1"
                 },
                 {
-                  "amount": 25.0,
+                  "amount": 25,
                   "type": "2"
                 }
               ]
-            }
+            },
+            "errors": null
           },
-          "errors": null
+          "conditions": "return requestBody.planCode >= 1 && requestBody.planCode <= 4;"
         },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "ownerId, ownerDobH, and mobileNumber are required"
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "ownerId, ownerDobH, and mobileNumber are required"
+          },
+          "conditions": "return false;"
         },
-        "invalidData": {
-          "code": 0,
-          "message": "Invalid request data",
-          "error": "Request does not match expected format"
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Invalid request data",
+            "error": "Request does not match expected format"
+          },
+          "conditions": "return requestBody.planCode < 1 || requestBody.planCode > 4;"
         }
-      }
+      ]
+    },
+    {
+      "path": "/Common/Utility/V1/Payment/VerifyAndIssue",
+      "method": "POST",
+      "description": "Verify and Issue Policy Home Quote and Buy",
+      "validation": {
+        "requiredFields": [
+          "originalTransactionID"
+        ]
+      },
+      "sampleData": {
+        "originalTransactionID": "TXN00112233"
+      },
+      "responses": [
+        {
+          "scenario": "Success",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRF123456",
+            "data": {
+              "model": {
+                "quoteReferenceNo": "1236395398",
+                "quoteNo": "123456",
+                "policyNo": "123456",
+                "policyEffectiveDate": "2025-08-20",
+                "policyExpiryDate": "2026-08-19T23:59:59",
+                "finalAmount": 2800,
+                "premiumDue": 3248.75,
+                "renewalInd": "N",
+                "taxFeeBreakdowns": [
+                  {
+                    "amount": 423.75,
+                    "percentage": 0.15,
+                    "type": "1"
+                  },
+                  {
+                    "amount": 25,
+                    "type": "2"
+                  }
+                ]
+              }
+            },
+            "errors": null
+          },
+          "conditions": "return requestBody.originalTransactionID && requestBody.originalTransactionID.length > 0;"
+        },
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "ownerId, ownerDobH, and mobileNumber are required"
+          },
+          "conditions": "return false;"
+        },
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Invalid request data",
+            "error": "Request does not match expected format"
+          },
+          "conditions": "return !requestBody.originalTransactionID || requestBody.originalTransactionID.length === 0;"
+        }
+      ]
     },
     {
       "path": "/Common/Utility/V1/GenerateOtp",
       "method": "POST",
       "description": "Generate OTP for pre payement",
       "validation": {
-        "requiredFields": ["mobileNumber"],
-        "customValidation": {
-          "ownerDetails": {
-            "condition": "mobileNumber === '0547285574'",
-            "responseKey": "success"
-          },
-          "invalidOwnerDetails": {
-            "condition": "mobileNumber !== '0547285574'",
-            "responseKey": "invalidData"
-          }
-        }
+        "requiredFields": [
+          "mobileNumber"
+        ]
       },
-      "responses": {
-        "success": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN12345",
-          "data": {
-            "referenceNo": "179374",
-            "timerForResend": "180",
-            "sessionSecretId": "uHFauasU4uMYO2xY",
-            "resendOtpTimer": "30"
-          }
+      "sampleData": {
+        "mobileNumber": "0547285574"
+      },
+      "responses": [
+        {
+          "scenario": "Success",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN12345",
+            "data": {
+              "referenceNo": "179374",
+              "timerForResend": "180",
+              "sessionSecretId": "uHFauasU4uMYO2xY",
+              "resendOtpTimer": "30"
+            }
+          },
+          "conditions": "return requestBody.mobileNumber === '0547285574';"
         },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "ownerId, ownerDobH, and mobileNumber are required"
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "ownerId, ownerDobH, and mobileNumber are required"
+          },
+          "conditions": "return false;"
         },
-        "invalidData": {
-          "code": 0,
-          "message": "Invalid request data",
-          "error": "Request does not match expected format"
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Invalid request data",
+            "error": "Request does not match expected format"
+          },
+          "conditions": "return requestBody.mobileNumber !== '0547285574';"
         }
-      }
+      ]
     },
     {
       "path": "/Common/Utility/V1/ValidateOtp",
       "method": "POST",
       "description": "Validate OTP for pre payement",
       "validation": {
-        "requiredFields": ["otp", "referenceNo", "sessionSecretId"],
-        "customValidation": {
-          "validOtp": {
-            "condition": "otp === '0000' && referenceNo === '179374'",
-            "responseKey": "success"
-          },
-          "invalidOtp": {
-            "condition": "otp !== '0000' || referenceNo !== '179374'",
-            "responseKey": "invalidData"
-          }
-        }
+        "requiredFields": [
+          "otp",
+          "referenceNo",
+          "sessionSecretId"
+        ]
       },
-      "responses": {
-        "success": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRF123456",
-          "data": {
-            "message": "Authentication Success",
-            "isValid": true,
-            "referenceNo": 173667,
-            "sessionSecretId": "uHFauasU4uMYO2xY",
-            "ownerFullNameEnglish": "Javed",
-            "ownerFullNameArabic": "جاود",
-            "ownerDobG": "10-1401",
-            "ownerDobH": "10-1401",
-            "gender": "Male",
-            "nationality": null,
-            "nationalityCode": "null"
-          }
+      "sampleData": {
+        "otp": "0000",
+        "referenceNo": "179374",
+        "sessionSecretId": "uHFauasU4uMYO2xY"
+      },
+      "responses": [
+        {
+          "scenario": "Success",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRF123456",
+            "data": {
+              "message": "Authentication Success",
+              "isValid": true,
+              "referenceNo": 173667,
+              "sessionSecretId": "uHFauasU4uMYO2xY",
+              "ownerFullNameEnglish": "Javed",
+              "ownerFullNameArabic": "جاود",
+              "ownerDobG": "10-1401",
+              "ownerDobH": "10-1401",
+              "gender": "Male",
+              "nationality": null,
+              "nationalityCode": "null"
+            }
+          },
+          "conditions": "return requestBody.otp === '0000' && requestBody.referenceNo === '179374';"
         },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "otp, referenceNo, and sessionSecretId are required"
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "otp, referenceNo, and sessionSecretId are required"
+          },
+          "conditions": "return false;"
         },
-        "invalidData": {
-          "code": 0,
-          "message": "OTP validation failed or data mismatch",
-          "error": "Invalid OTP or session"
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "OTP validation failed or data mismatch",
+            "error": "Invalid OTP or session"
+          },
+          "conditions": "return requestBody.otp !== '0000' || requestBody.referenceNo !== '179374';"
         }
-      }
+      ]
     },
     {
       "path": "/Motor/Claim/Track/V1/GetClaimDetails/GenerateOtp",
       "method": "POST",
       "description": "Generate OTP for track claim",
       "validation": {
-        "requiredFields": ["ownerID", "claimNoOrCaseRefNo"],
-        "customValidation": {
-          "ownerDetails": {
-            "condition": "ownerID === '7014050970' && claimNoOrCaseRefNo === 'C-CR1-23-310-000838'",
-            "responseKey": "success"
-          }
-        }
+        "requiredFields": [
+          "ownerID",
+          "claimNoOrCaseRefNo"
+        ]
       },
-      "responses": {
-        "success": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRN12345",
-          "data": {
-            "referenceNo": "179374",
-            "timerForResend": "180",
-            "sessionSecretId": "uHFauasU4uMYO2xY",
-            "resendOtpTimer": "30"
-          }
+      "sampleData": {
+        "ownerID": "7014050970",
+        "claimNoOrCaseRefNo": "C-CR1-23-310-000838"
+      },
+      "responses": [
+        {
+          "scenario": "Success",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRN12345",
+            "data": {
+              "referenceNo": "179374",
+              "timerForResend": "180",
+              "sessionSecretId": "uHFauasU4uMYO2xY",
+              "resendOtpTimer": "30"
+            }
+          },
+          "conditions": "return requestBody.ownerID === '7014050970' && requestBody.claimNoOrCaseRefNo === 'C-CR1-23-310-000838';"
         },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "ownerId, ownerDobH, and mobileNumber are required"
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "ownerId, ownerDobH, and mobileNumber are required"
+          },
+          "conditions": "return false;"
         },
-        "invalidData": {
-          "code": 0,
-          "message": "Invalid request data",
-          "error": "Request does not match expected format"
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Invalid request data",
+            "error": "Request does not match expected format"
+          },
+          "conditions": "return !(requestBody.ownerID === '7014050970' && requestBody.claimNoOrCaseRefNo === 'C-CR1-23-310-000838');"
         }
-      }
+      ]
     },
     {
       "path": "/Motor/Claim/Track/V1/GetClaimDetails/ValidateOtp",
       "method": "POST",
       "description": "Validate OTP for track claim",
       "validation": {
-        "requiredFields": ["otp", "referenceNo", "sessionSecretId"],
-        "customValidation": {
-          "homeValidOtp": {
-            "condition": "otp === '0000' && referenceNo === '179374'",
-            "responseKey": "homeSuccess"
-          },
-          "motorValidOtp": {
-            "condition": "otp === '0001' && referenceNo === '179374'",
-            "responseKey": "motorSuccess"
-          },
-          
-          "invalidOtp": {
-            "condition": "otp !== '0000' || referenceNo !== '179374'",
-            "responseKey": "invalidData"
-          }
-        }
+        "requiredFields": [
+          "otp",
+          "referenceNo",
+          "sessionSecretId"
+        ]
       },
-      "responses": {
-        "homeSuccess": {
-          "code": 1,
-          "message": "SUCCESS",
-          "transactionId": "TXN00112233",
-          "customerRefNum": "CRF123456",
-          "data": {
+      "sampleData": {
+        "otp": "0000",
+        "referenceNo": "179374",
+        "sessionSecretId": "uHFauasU4uMYO2xY"
+      },
+      "responses": [
+        {
+          "scenario": "HomeSuccess",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRF123456",
+            "data": {
               "claimNo": "C-ER1-25-20060-003145",
               "referenceNo": null,
               "isValid": null,
               "sessionSecretId": null,
               "claimTrackingDetails": [
-                  {
-                      "claimStatus": "Claim Register",
-                      "date": "2025-07-09",
-                      "taskId": "291898188",
-                      "taskStatus": "Completed",
-                      "time": "11:21:29",
-                      "uploadDocumnets": null,
-                      "uploadRequired": null,
-                      "printDoc": [
-                          {
-                              "transType": "ebao",
-                              "docType": "159",
-                              "docName": "Claim Acknowledgment Slip"
-                          }
-                      ]
-                  },
-                  {
-                      "claimStatus": "Claim Missing Document (Claim Registration)",
-                      "date": "2025-07-13",
-                      "taskId": "292131198",
-                      "taskStatus": "Pending",
-                      "time": "16:48:42",
-                      "uploadDocumnets": [
-                          {
-                              "documentId": "292131206",
-                              "documentName": "Completed Claim form",
-                              "status": "Received and Waiting for Review"
-                          },
-                          {
-                              "documentId": "292131207",
-                              "documentName": "Signed form of acceptance and computation",
-                              "status": "Received and Waiting for Review"
-                          },
-                          {
-                              "documentId": "292131208",
-                              "documentName": "Civil Defence Report",
-                              "status": "Received and Waiting for Review"
-                          },
-                          {
-                              "documentId": "292131209",
-                              "documentName": "Final Repair / Replacement Invoice",
-                              "status": "Received and Waiting for Review"
-                          },
-                          {
-                              "documentId": "292131210",
-                              "documentName": "List of damaged / stolen items with values against each items",
-                              "status": "Received and Waiting for Review"
-                          },
-                          {
-                              "documentId": "292131211",
-                              "documentName": "Misc. Document",
-                              "status": "Received and Waiting for Review"
-                          },
-                          {
-                              "documentId": "292131212",
-                              "documentName": "Notice of loss to neighbours (in case of negligence which holds neighbours liable for the loss / damage to the property)",
-                              "status": "Received and Waiting for Review"
-                          }
-                      ],
-                      "uploadRequired": "Y",
-                      "printDoc": []
-                  }
+                {
+                  "claimStatus": "Claim Register",
+                  "date": "2025-07-09",
+                  "taskId": "291898188",
+                  "taskStatus": "Completed",
+                  "time": "11:21:29",
+                  "uploadDocumnets": null,
+                  "uploadRequired": null,
+                  "printDoc": [
+                    {
+                      "transType": "ebao",
+                      "docType": "159",
+                      "docName": "Claim Acknowledgment Slip"
+                    }
+                  ]
+                },
+                {
+                  "claimStatus": "Claim Missing Document (Claim Registration)",
+                  "date": "2025-07-13",
+                  "taskId": "292131198",
+                  "taskStatus": "Pending",
+                  "time": "16:48:42",
+                  "uploadDocumnets": [
+                    {
+                      "documentId": "292131206",
+                      "documentName": "Completed Claim form",
+                      "status": "Received and Waiting for Review"
+                    },
+                    {
+                      "documentId": "292131207",
+                      "documentName": "Signed form of acceptance and computation",
+                      "status": "Received and Waiting for Review"
+                    },
+                    {
+                      "documentId": "292131208",
+                      "documentName": "Civil Defence Report",
+                      "status": "Received and Waiting for Review"
+                    },
+                    {
+                      "documentId": "292131209",
+                      "documentName": "Final Repair / Replacement Invoice",
+                      "status": "Received and Waiting for Review"
+                    },
+                    {
+                      "documentId": "292131210",
+                      "documentName": "List of damaged / stolen items with values against each items",
+                      "status": "Received and Waiting for Review"
+                    },
+                    {
+                      "documentId": "292131211",
+                      "documentName": "Misc. Document",
+                      "status": "Received and Waiting for Review"
+                    },
+                    {
+                      "documentId": "292131212",
+                      "documentName": "Notice of loss to neighbours (in case of negligence which holds neighbours liable for the loss / damage to the property)",
+                      "status": "Received and Waiting for Review"
+                    }
+                  ],
+                  "uploadRequired": "Y",
+                  "printDoc": []
+                }
               ],
               "claimantMobile": "0546322333",
               "currentStatus": "Claim Missing Document (Claim Registration)",
@@ -2387,128 +2555,145 @@
               "policyNo": "P-E01-25-20060-002387",
               "vehicleID": null,
               "vehicleMake": null
-          }
-      },
-      "motorSuccess": {
-        "code": 1,
-        "message": "SUCCESS",
-        "transactionId": "TXN00112233",
-        "customerRefNum": "CRF123456",
-        "data": {
-            "claimNo": "C-CR1-23-310-000838",
-            "referenceNo": null,
-            "isValid": null,
-            "sessionSecretId": null,
-            "claimTrackingDetails": [
-                {
-                    "claimStatus": "Claim Register",
-                    "date": "2023-06-12",
-                    "taskId": "121393524",
-                    "taskStatus": "Completed",
-                    "time": "15:14:08",
-                    "uploadDocumnets": null,
-                    "uploadRequired": null,
-                    "printDoc": [
-                        {
-                            "transType": "ebao",
-                            "docType": "159",
-                            "docName": "Claim Acknowledgment Slip"
-                        }
-                    ]
-                },
-                {
-                    "claimStatus": "Claim Missing Document (Claim Registration)",
-                    "date": "2023-07-24",
-                    "taskId": "125909330",
-                    "taskStatus": "Completed",
-                    "time": "15:16:42",
-                    "uploadDocumnets": [
-                        {
-                            "documentId": "125909332",
-                            "documentName": "يرجى تزويدنا ببطاقة عمل السائق التابع للشركة استرا الزراعية",
-                            "status": "Received and Waiting for Review"
-                        }
-                    ],
-                    "uploadRequired": null,
-                    "printDoc": []
-                },
-                {
-                    "claimStatus": "Claim Missing Document (Field Investigation)",
-                    "date": "2023-07-27",
-                    "taskId": "126371353",
-                    "taskStatus": "Completed",
-                    "time": "14:05:58",
-                    "uploadDocumnets": [
-                        {
-                            "documentId": "126406420",
-                            "documentName": "بطاقة العمل ",
-                            "status": "Received and Completed"
-                        }
-                    ],
-                    "uploadRequired": null,
-                    "printDoc": []
-                },
-                {
-                    "claimStatus": "Claim approved(Partial loss)",
-                    "date": "2023-07-30",
-                    "taskId": "126622347",
-                    "taskStatus": "Completed",
-                    "time": "11:37:55",
-                    "uploadDocumnets": null,
-                    "uploadRequired": null,
-                    "printDoc": [
-                        {
-                            "transType": "ebao",
-                            "docType": "504",
-                            "docName": "Motor Claim Repair Approval"
-                        }
-                    ]
-                },
-                {
-                    "claimStatus": "Claim amount transferred",
-                    "date": "2023-09-10",
-                    "taskId": "126739374",
-                    "taskStatus": "Completed",
-                    "time": "10:16:27",
-                    "uploadDocumnets": null,
-                    "uploadRequired": null,
-                    "printDoc": [
-                        {
-                            "transType": "ebao",
-                            "docType": "301",
-                            "docName": "Bank Transfer Slip"
-                        }
-                    ]
-                }
-            ],
-            "claimantMobile": "15000144052",
-            "currentStatus": "Claim amount transferred",
-            "ownerID": "7014050970",
-            "productName": "Motor Comprehensive",
-            "status": "OK",
-            "subClaimNo": "C-CR1-23-310-000838-001",
-            "caseReferenceNo": "6002187146",
-            "ownerName": "Astra Industrial Complex for Fertilizers and Agricultural Pesticides Co",
-            "plateNo": "8057 K N D",
-            "policyEffectiveDate": "01/04/2023",
-            "policyExpiryDate": "31/03/2024",
-            "policyHolderName": "Astra Industrial Complex for Fertilizers and Agricultural Pesticides Co",
-            "policyNo": "P-C01-23-310-000963/00021",
-            "vehicleID": "766380810",
-            "vehicleMake": "NISSAN"
-        }
-    },
-        "error": {
-          "code": 0,
-          "message": "Missing required fields",
-          "error": "otp, referenceNo, and sessionSecretId are required"
+            }
+          },
+          "conditions": "return requestBody.otp === '0000' && requestBody.referenceNo === '179374';"
         },
-        "invalidData": {
-          "code": 0,
-          "message": "OTP validation failed or data mismatch",
-          "error": "Invalid OTP or session"
+        {
+          "scenario": "MotorSuccess",
+          "statusCode": 200,
+          "responseBody": {
+            "code": 1,
+            "message": "SUCCESS",
+            "transactionId": "TXN00112233",
+            "customerRefNum": "CRF123456",
+            "data": {
+              "claimNo": "C-CR1-23-310-000838",
+              "referenceNo": null,
+              "isValid": null,
+              "sessionSecretId": null,
+              "claimTrackingDetails": [
+                {
+                  "claimStatus": "Claim Register",
+                  "date": "2023-06-12",
+                  "taskId": "121393524",
+                  "taskStatus": "Completed",
+                  "time": "15:14:08",
+                  "uploadDocumnets": null,
+                  "uploadRequired": null,
+                  "printDoc": [
+                    {
+                      "transType": "ebao",
+                      "docType": "159",
+                      "docName": "Claim Acknowledgment Slip"
+                    }
+                  ]
+                },
+                {
+                  "claimStatus": "Claim Missing Document (Claim Registration)",
+                  "date": "2023-07-24",
+                  "taskId": "125909330",
+                  "taskStatus": "Completed",
+                  "time": "15:16:42",
+                  "uploadDocumnets": [
+                    {
+                      "documentId": "125909332",
+                      "documentName": "يرجى تزويدنا ببطاقة عمل السائق التابع للشركة استرا الزراعية",
+                      "status": "Received and Waiting for Review"
+                    }
+                  ],
+                  "uploadRequired": null,
+                  "printDoc": []
+                },
+                {
+                  "claimStatus": "Claim Missing Document (Field Investigation)",
+                  "date": "2023-07-27",
+                  "taskId": "126371353",
+                  "taskStatus": "Completed",
+                  "time": "14:05:58",
+                  "uploadDocumnets": [
+                    {
+                      "documentId": "126406420",
+                      "documentName": "بطاقة العمل ",
+                      "status": "Received and Completed"
+                    }
+                  ],
+                  "uploadRequired": null,
+                  "printDoc": []
+                },
+                {
+                  "claimStatus": "Claim approved(Partial loss)",
+                  "date": "2023-07-30",
+                  "taskId": "126622347",
+                  "taskStatus": "Completed",
+                  "time": "11:37:55",
+                  "uploadDocumnets": null,
+                  "uploadRequired": null,
+                  "printDoc": [
+                    {
+                      "transType": "ebao",
+                      "docType": "504",
+                      "docName": "Motor Claim Repair Approval"
+                    }
+                  ]
+                },
+                {
+                  "claimStatus": "Claim amount transferred",
+                  "date": "2023-09-10",
+                  "taskId": "126739374",
+                  "taskStatus": "Completed",
+                  "time": "10:16:27",
+                  "uploadDocumnets": null,
+                  "uploadRequired": null,
+                  "printDoc": [
+                    {
+                      "transType": "ebao",
+                      "docType": "301",
+                      "docName": "Bank Transfer Slip"
+                    }
+                  ]
+                }
+              ],
+              "claimantMobile": "15000144052",
+              "currentStatus": "Claim amount transferred",
+              "ownerID": "7014050970",
+              "productName": "Motor Comprehensive",
+              "status": "OK",
+              "subClaimNo": "C-CR1-23-310-000838-001",
+              "caseReferenceNo": "6002187146",
+              "ownerName": "Astra Industrial Complex for Fertilizers and Agricultural Pesticides Co",
+              "plateNo": "8057 K N D",
+              "policyEffectiveDate": "01/04/2023",
+              "policyExpiryDate": "31/03/2024",
+              "policyHolderName": "Astra Industrial Complex for Fertilizers and Agricultural Pesticides Co",
+              "policyNo": "P-C01-23-310-000963/00021",
+              "vehicleID": "766380810",
+              "vehicleMake": "NISSAN"
+            }
+          },
+          "conditions": "return requestBody.otp === '0001' && requestBody.referenceNo === '179374';"
+        },
+        {
+          "scenario": "Error",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "Missing required fields",
+            "error": "otp, referenceNo, and sessionSecretId are required"
+          },
+          "conditions": "return false;"
+        },
+        {
+          "scenario": "InvalidData",
+          "statusCode": 400,
+          "responseBody": {
+            "code": 0,
+            "message": "OTP validation failed or data mismatch",
+            "error": "Invalid OTP or session"
+          },
+          "conditions": "return requestBody.otp !== '0000' || requestBody.referenceNo !== '179374';"
         }
-      }
+      ]
     }
   ],
   "serverConfig": {
@@ -2516,8 +2701,17 @@
     "host": "0.0.0.0",
     "cors": {
       "origin": "*",
-      "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-      "allowedHeaders": ["Content-Type", "Authorization"]
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE",
+        "OPTIONS"
+      ],
+      "allowedHeaders": [
+        "Content-Type",
+        "Authorization"
+      ]
     }
   }
 }

@@ -1,126 +1,106 @@
-# Walaa Mock Server
+# Mock Server GUI
 
-A dynamic mock server for Walaa Mobile App API testing and development.
+A dynamic mock server with a beautiful web interface for managing and testing API endpoints.
 
-## 🚀 Quick Start
+## Features
 
-### Prerequisites
-- Node.js >= 14.0.0
-- npm
+- 🚀 **Web-based GUI** for managing mock endpoints
+- 📝 **Dynamic endpoint creation** with validation rules
+- 🧪 **Request testing** directly from the interface
+- ⚡ **Server control** - start/stop server from the UI
+- 🔄 **Real-time status** monitoring
+- 📱 **Responsive design** for all devices
 
-### Installation
+## Quick Start
 
-1. **Clone the repository**
-   ```bash
-   git clone <your-repo-url>
-   cd mock-server
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start the server**
-   ```bash
-   npm start
-   ```
-
-The server will start on `http://localhost:3000` by default.
-
-## 📖 Usage
-
-### Available Scripts
-
-- `npm start` - Start the production server
-- `npm run dev` - Start the development server
-- `npm run list` - List all available mock endpoints
-- `npm run validate` - Validate mock endpoint configurations
-- `npm run add` - Add a new mock endpoint
-- `npm run help` - Show help for endpoint management
-
-### Managing Mock Endpoints
-
-The project includes a management script for handling mock endpoints:
-
+### 1. Install Dependencies
 ```bash
-# List all endpoints
-npm run list
-
-# Validate endpoint configurations
-npm run validate
-
-# Add a new endpoint
-npm run add
-
-# Get help
-npm run help
+npm install
 ```
 
-## 🏗️ Project Structure
+### 2. Start the Server
+```bash
+npm start
+```
+
+### 3. Open the Web Interface
+Navigate to `http://localhost:3000` in your browser.
+
+## Server Control
+
+The application now includes a **Server Control Panel** in the header that allows you to:
+
+- **Start Server**: Click the green "🚀 Start Server" button to start the mock server
+- **Stop Server**: Click the red "⏹️ Stop Server" button to stop the server
+- **Status Monitoring**: Real-time status indicator shows if the server is running
+- **Server Info**: Displays port number and uptime when running
+
+### Server Control Methods
+
+#### Via Web Interface
+- Use the server control panel in the header
+- Status updates automatically every 5 seconds
+
+#### Via Command Line
+```bash
+# Start server
+npm run server:start
+
+# Stop server  
+npm run server:stop
+
+# Check status
+npm run server:status
+```
+
+## API Endpoints
+
+### Server Control API
+- `GET /api/server/status` - Get server status
+- `POST /api/server/start` - Start server
+- `POST /api/server/stop` - Stop server
+
+### Mock Endpoints API
+- `GET /api/endpoints` - Get all configured endpoints
+- `POST /api/endpoints` - Add new endpoint
+
+## Development
+
+### Available Scripts
+```bash
+npm start              # Start the server
+npm run dev            # Start in development mode
+npm run dev:gui        # Start Vite dev server for frontend
+npm run build          # Build the frontend
+npm run server:start   # Start server via manager
+npm run server:stop    # Stop server via manager
+npm run server:status  # Check server status
+```
+
+## Project Structure
 
 ```
 mock-server/
 ├── server.js                 # Main server file
-├── mockEndpoints.json        # Mock endpoint configurations
-├── package.json              # Project dependencies and scripts
 ├── scripts/
-│   └── manageMockEndpoints.js # Endpoint management utility
-└── README.md                 # This file
+│   ├── serverManager.js      # Server process management
+│   └── manageMockEndpoints.js # Endpoint management CLI
+├── src/
+│   ├── App.jsx              # Main React component
+│   ├── components/
+│   │   ├── ServerControl.jsx # Server control component
+│   │   ├── EndpointCard.jsx  # Endpoint display component
+│   │   ├── RequestTester.jsx # Request testing component
+│   │   └── AddEndpoint.jsx   # Endpoint creation component
+│   └── App.css              # Styles
+└── mockEndpoints.json       # Endpoint configuration
 ```
 
-## 🔧 Configuration
+## Usage
 
-### Environment Variables
+1. **Start the server** using the control panel or `npm start`
+2. **Add endpoints** through the "Add Endpoint" tab
+3. **Test endpoints** using the "Request Tester" tab
+4. **Monitor server status** in the header control panel
 
-- `PORT` - Server port (default: 3000)
-- `NODE_ENV` - Environment mode (development/production)
-
-### Mock Endpoints
-
-Mock endpoints are configured in `mockEndpoints.json`. Each endpoint can define:
-- HTTP method (GET, POST, PUT, DELETE)
-- Response status codes
-- Response headers
-- Response body templates
-- Dynamic response generation
-
-## 🧪 Testing
-
-Run the test suite:
-
-```bash
-npm test
-```
-
-## 📝 API Documentation
-
-The mock server provides dynamic responses based on the configured endpoints. Each endpoint can return different responses based on:
-- Request parameters
-- Request body
-- Query strings
-- Headers
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🐛 Issues
-
-If you encounter any issues, please report them in the [Issues](https://github.com/walaa/mock-server/issues) section.
-
-## 📞 Support
-
-For support and questions, please contact the Walaa Development Team.
-
----
-
-**Note**: This is a mock server intended for development and testing purposes only. Do not use in production environments. 
+The server control feature eliminates the need to manually start/stop the server via terminal commands, making the development workflow much more convenient! 
